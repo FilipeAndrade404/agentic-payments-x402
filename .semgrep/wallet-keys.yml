@@ -1,0 +1,65 @@
+# A chave da carteira do buyer vive só no AWS KMS (ECC_SECG_P256K1). O PDF do desafio exige:
+# "mantenha a chave privada fora de variáveis de ambiente em texto claro, arquivos, Git, prompts e logs".
+# Estas regras apontam no PR qualquer caminho que traga a chave para fora do KMS.
+rules:
+  - id: wallet-private-key-from-env
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      Chave privada, mnemônico ou seed lido de variável de ambiente. A carteira do buyer assina
+      só pelo AWS KMS (kms:Sign); a chave nunca sai de lá.
+    metadata:
+      category: security
+      cwe: 'CWE-798: Use of Hard-coded Credentials'
+    patterns:
+      - pattern-either:
+          - pattern: process.env.$VAR
+          - pattern: process.env[$VAR]
+      - metavariable-regex:
+          metavariable: $VAR
+          regex: (?i).*(private_?key|mnemonic|seed).*
+
+  - id: wallet-local-signer
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      Conta criada a partir de chave privada ou mnemônico local. Use o signer do AWS KMS para
+      que a chave nunca exista em memória, arquivo ou log.
+    metadata:
+      category: security
+    pattern-either:
+      - pattern: privateKeyToAccount(...)
+      - pattern: mnemonicToAccount(...)
+      - pattern: $V.privateKeyToAccount(...)
+      - pattern: $V.mnemonicToAccount(...)
+      - pattern: new Wallet(...)
+      - pattern: new $E.Wallet(...)
+
+  - id: wallet-private-key-from-env-python
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Chave privada, mnemônico ou seed lido de variável de ambiente. A carteira do buyer assina
+      só pelo AWS KMS (kms:Sign); a chave nunca sai de lá.
+    metadata:
+      category: security
+    patterns:
+      - pattern-either:
+          - pattern: os.environ[$VAR]
+          - pattern: os.environ.get($VAR, ...)
+          - pattern: os.getenv($VAR, ...)
+      - metavariable-regex:
+          metavariable: $VAR
+          regex: (?i).*(private_?key|mnemonic|seed).*
+
+  - id: wallet-local-signer-python
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Conta criada a partir de chave privada ou mnemônico local. Use o signer do AWS KMS.
+    metadata:
+      category: security
+    pattern-either:
+      - pattern: Account.from_key(...)
+      - pattern: Account.from_mnemonic(...)
+      - pattern: $M.Account.from_key(...)

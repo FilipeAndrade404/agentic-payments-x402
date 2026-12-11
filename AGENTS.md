@@ -1,0 +1,61 @@
+# Instruções para agentes de código
+
+Este arquivo vale para qualquer agente que escreva código neste repositório (Claude Code, Codex,
+Copilot e outros). `CLAUDE.md` só importa este arquivo.
+
+## O projeto
+
+Agente de pagamentos com **x402** na AWS. Dois lados da compra:
+
+- **Seller:** API com três rotas pagas (trilha Compras), protegidas por x402 v2 na **Base Sepolia**.
+  Cada rota responde HTTP 402 com o preço e só entrega o dado depois de um pagamento válido.
+  As ofertas (preço, cobertura, atualização) são públicas e não exigem login.
+- **Buyer:** agente Strands no Amazon Bedrock AgentCore Runtime que decide se vale a pena comprar
+  uma informação, paga com uma carteira de teste e responde com o resultado e o total gasto.
+
+## Estrutura
+
+```
+infra/      CDK em TypeScript (+ cdk-nag). Hoje: carteira KMS do buyer e role de pagamento.
+.semgrep/   regras Semgrep do projeto, cada uma com fixture de teste
+.github/    workflows, Dependabot, ruleset, CODEOWNERS, template de PR
+docs/       pipeline.md: onde cada boa prática vive
+```
+
+## Antes de abrir um PR
+
+```bash
+cd infra && npm ci && npm run check   # format, lint, tipos, testes (cobertura >= 80%), synth + cdk-nag
+cd .. && uvx pre-commit run --all-files
+uvx semgrep scan --metrics=off --config p/default --config .semgrep/ --error
+PATH="$PATH" sh scripts/test-semgrep-rules.sh   # precisa do semgrep no PATH
+```
+
+## Regras que não podem ser quebradas
+
+1. **Chave privada nunca sai do KMS.** A carteira é uma chave `ECC_SECG_P256K1` no AWS KMS e só
+   a role de pagamento tem `kms:Sign`. Nunca leia chave privada, mnemônico ou seed de variável de
+   ambiente, arquivo, prompt ou log, e nunca crie conta local (`privateKeyToAccount`,
+   `Account.from_key`). O Semgrep bloqueia isso.
+2. **Só o backend controla o teto de gasto.** Mensagens do chat e argumentos do modelo nunca
+   alteram o teto. Antes de assinar, valide rede, ativo, destinatário e valor contra o saldo
+   disponível (teto − gastos confirmados − reservas pendentes).
+3. **Menor privilégio.** Nada de `"Action": "*"`, `"Resource": "*"` ou política gerenciada ampla.
+   Exceção só no código, com motivo: `Validations.of(...).acknowledge({ id, reason })` para o
+   cdk-nag e `// nosemgrep: <rule-id>` com comentário para o Semgrep.
+4. **Acesso:** Cognito com cadastro público desabilitado (só convite). Toda rota do buyer que inicia
+   tarefa, configura o teto ou aciona o buyer valida o **token de acesso**. As rotas x402 do seller
+   não usam Cognito.
+5. **Deploy é manual**, pelo terminal (`cdk deploy`). É proibido deploy por CI/CD, inclusive por
+   botão ou aprovação manual. Os workflows servem só para lint, testes e build.
+6. **Dados de negócio são fictícios** e os pagamentos acontecem só na Base Sepolia (USDC de teste).
+
+## Como trabalhar
+
+- PRs pequenos, um assunto por PR. Título em Conventional Commits (`feat(seller): ...`).
+- Escopos aceitos: `infra`, `seller`, `buyer`, `agent`, `frontend`, `wallet`, `ci`, `deps`, `docs`.
+- Toda mudança de regra de negócio vem com teste. Um teste que prova que o portão bloqueia
+  (como `nag.test.ts`) vale mais que um que só prova que passa.
+- Dependência nova: versão exata, lockfile commitado, sem scripts de instalação (`infra/.npmrc`).
+- Não altere workflows, regras do Semgrep, ruleset ou este arquivo sem explicar o porquê no PR:
+  eles exigem aprovação do dono em `CODEOWNERS`.

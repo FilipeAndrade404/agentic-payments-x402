@@ -1,0 +1,17 @@
+# Who must approve changes, per folder (enforced by the `main` ruleset).
+# Replace the handle with teams when the repo has more maintainers.
+
+*                 @FilipeAndrade404
+
+# Infra: IAM, KMS (buyer wallet), Cognito, AgentCore Runtime.
+/infra/           @FilipeAndrade404
+
+# The pipeline itself is attack surface: workflows, rules and exceptions.
+/.github/         @FilipeAndrade404
+/.semgrep/        @FilipeAndrade404
+/.pre-commit-config.yaml @FilipeAndrade404
+/scripts/         @FilipeAndrade404
+
+# Instructions read by coding agents: changing them changes how code gets written.
+/AGENTS.md        @FilipeAndrade404
+/CLAUDE.md        @FilipeAndrade404

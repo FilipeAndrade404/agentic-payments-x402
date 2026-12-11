@@ -1,3 +1,76 @@
 # agentic-payments-x402
 
-Agente de pagamentos com x402 na AWS (Desafio individual · Agentic Payments com x402).
+Agente de pagamentos com **x402** na AWS · Desafio individual *Agentic Payments com x402*.
+
+Um agente recebe uma tarefa, decide se vale a pena **comprar uma informação** e paga por ela com
+uma carteira de teste, dentro de um teto de gasto que só o backend controla. Este repositório tem
+os dois lados da compra:
+
+- **Seller:** API com três rotas pagas da trilha **Compras** ("qual loja oferece o menor preço
+  final?"), protegidas por x402 v2 na Base Sepolia.
+- **Buyer:** agente Strands no Amazon Bedrock AgentCore Runtime, com carteira no AWS KMS.
+
+> Se não está na pipeline, não é boa prática: é intenção.
+
+Antes do agente, este repositório monta os **portões de qualidade** que todo PR precisa passar,
+escrito por pessoas ou por agentes. Veja [`docs/pipeline.md`](docs/pipeline.md).
+
+## Estrutura
+
+```
+.github/
+  workflows/pr.yml          portão do PR: quality, infra (cdk-nag), semgrep, secrets, workflows, dependency-review
+  workflows/pr-hygiene.yml  título do PR (Conventional Commits) e label de tamanho
+  workflows/codeql.yml      CodeQL (TypeScript e Actions)
+  dependabot.yml            npm + GitHub Actions, agrupado e com cooldown
+  rulesets/main.json        regras da main como código (aplicar com scripts/apply-ruleset.sh)
+  CODEOWNERS
+  pull_request_template.md
+.semgrep/                   regras Semgrep do projeto (IAM e chave da carteira) + fixtures
+.pre-commit-config.yaml     camada local
+infra/                      CDK em TypeScript (+ cdk-nag): carteira KMS do buyer e role de pagamento
+scripts/                    aplicar o ruleset, testar as regras do Semgrep
+AGENTS.md                   instruções para agentes de código (CLAUDE.md importa este arquivo)
+.env.example                exemplo de configuração com valores fictícios
+docs/pipeline.md
+```
+
+## Começando
+
+Requisitos: Node 24 (`.nvmrc`) e [uv](https://docs.astral.sh/uv/) para o pre-commit e o Semgrep.
+
+```bash
+cd infra && npm ci && cd ..
+uvx pre-commit install            # hooks de pre-commit e commit-msg
+
+cd infra
+npm run check                     # o mesmo que a CI roda: format, lint, tipos, testes, synth + cdk-nag
+```
+
+Semgrep localmente:
+
+```bash
+uvx semgrep scan --metrics=off --config p/default --config .semgrep/
+PATH="$(dirname "$(uvx --from semgrep which semgrep)"):$PATH" sh scripts/test-semgrep-rules.sh
+```
+
+## Deploy
+
+Manual, pelo terminal, com um perfil da AWS configurado. **Não existe deploy por CI/CD** (proibido
+pelo desafio).
+
+```bash
+cd infra
+npx cdk deploy
+```
+
+> A carteira é uma chave KMS assimétrica: custa cerca de US$ 1 por mês enquanto existir.
+> `npx cdk destroy` agenda a exclusão da chave (janela de 7 dias).
+
+## Plano
+
+- [x] PR 1 · Pipeline: portões de qualidade, carteira KMS e role de pagamento
+- [ ] Seller: três rotas x402 (cupons, cupom aplicável, frete) com dados fictícios
+- [ ] Buyer: pagamento x402 assinado no KMS, teto por tarefa e reservas no DynamoDB
+- [ ] Agente: Strands no AgentCore, Cognito por convite, frontend com opções avançadas
+- [ ] Evidências, viabilidade econômica e README final
