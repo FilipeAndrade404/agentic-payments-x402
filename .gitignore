@@ -1,0 +1,18 @@
+node_modules/
+coverage/
+cdk.out/
+.cdk.staging/
+*.sarif
+.env
+.env.*
+!.env.example
+.DS_Store
+# Python (agents)
+__pycache__/
+.venv/
+.pytest_cache/
+.ruff_cache/
+# Deploy outputs and local config (generated, may hold account-specific values)
+cdk-outputs.json
+config.json
+*.local.json
