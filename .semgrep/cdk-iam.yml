@@ -16,6 +16,12 @@ rules:
               new $IAM.PolicyStatement({..., resources: [..., '*', ...], ...})
           - pattern: |
               new PolicyStatement({..., resources: [..., '*', ...], ...})
+      # Resource policies (key policy, bucket policy) name `principals`; there "*" means the
+      # resource the policy is attached to, which is the required form for a KMS key policy.
+      - pattern-not: |
+          new $IAM.PolicyStatement({..., principals: $P, ...})
+      - pattern-not: |
+          new PolicyStatement({..., principals: $P, ...})
     paths:
       include: ['/infra/lib/', '/infra/bin/']
 

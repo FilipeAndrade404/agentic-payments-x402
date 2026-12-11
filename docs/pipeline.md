@@ -41,7 +41,7 @@ juntos.
 
 | Regra                                 | O que bloqueia                                                        |
 | ------------------------------------- | --------------------------------------------------------------------- |
-| `cdk-iam-wildcard-resource`           | `PolicyStatement` com `resources: ['*']`                              |
+| `cdk-iam-wildcard-resource`           | `PolicyStatement` de identidade com `resources: ['*']`                |
 | `cdk-iam-wildcard-action`             | `PolicyStatement` com ação `'*'` ou `'servico:*'`                     |
 | `wallet-private-key-from-env` (TS/Py) | chave privada, mnemônico ou seed lidos de variável de ambiente        |
 | `wallet-local-signer` (TS/Py)         | conta criada de chave local (`privateKeyToAccount`, `Account.from_key`) |
@@ -54,8 +54,9 @@ Cada arquivo `.semgrep/<nome>.yml` tem fixtures `.semgrep/<nome>.ts` e/ou `.py`,
 - **cdk-nag** (v3): `Validations.of(construct).acknowledge({ id: 'AwsSolutions-IAM5[Resource::...]', reason })`.
   Prefira o ID granular (`RuleId[FindingId]`): o ID base suprime todos os achados da regra no construct.
 - **Semgrep**: `// nosemgrep: <rule-id>` na linha em que o achado começa, com um comentário explicando o
-  porquê. Exemplo real: a política da chave KMS em [`wallet-stack.ts`](../infra/lib/wallet-stack.ts),
-  onde `resources: ['*']` significa "esta chave".
+  porquê. A regra `cdk-iam-wildcard-resource` já ignora políticas de recurso (com `principals`),
+  como a política da chave KMS em [`wallet-stack.ts`](../infra/lib/wallet-stack.ts), onde
+  `resources: ['*']` significa "esta chave".
 - **zizmor**: `# zizmor: ignore[<audit>]` com justificativa, como em `pr-hygiene.yml`.
 
 Toda exceção passa por review; `CODEOWNERS` exige dono para `.github/`, `.semgrep/`, `scripts/`,
@@ -64,8 +65,8 @@ Toda exceção passa por review; `CODEOWNERS` exige dono para `.github/`, `.semg
 ## Supply chain
 
 - Lockfile commitado, `npm ci --ignore-scripts` na CI.
-- [`infra/.npmrc`](../infra/.npmrc): versões exatas, sem scripts de instalação e `min-release-age=3`
-  para não resolver versões publicadas há menos de 3 dias.
+- [`infra/.npmrc`](../infra/.npmrc): versões exatas, sem scripts de instalação e `min-release-age=7`
+  para não resolver versões publicadas há menos de 7 dias (igual ao cooldown do Dependabot).
 - Dependabot: CDK + cdk-nag num grupo só, minor/patch agrupados por semana, cooldown de 7 dias
   (14 para major). Security updates não esperam.
 - Actions fixadas por SHA (com a tag em comentário, que o Dependabot atualiza), imagem do Semgrep fixada

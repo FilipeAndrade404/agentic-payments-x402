@@ -44,7 +44,6 @@ export class WalletStack extends Stack {
     this.walletKey.grant(this.paymentRole, 'kms:Sign', 'kms:GetPublicKey');
 
     // In a key policy, resources "*" means "this key", never other resources.
-    // nosemgrep: cdk-iam-wildcard-resource
     const onlyPaymentRoleSigns = new iam.PolicyStatement({
       sid: 'OnlyPaymentRoleSigns',
       effect: iam.Effect.DENY,
