@@ -57,7 +57,7 @@ Cada arquivo `.semgrep/<nome>.yml` tem fixtures `.semgrep/<nome>.ts` e/ou `.py`,
   porquê. A regra `cdk-iam-wildcard-resource` já ignora políticas de recurso (com `principals`),
   como a política da chave KMS em [`wallet-stack.ts`](../infra/lib/wallet-stack.ts), onde
   `resources: ['*']` significa "esta chave".
-- **zizmor**: `# zizmor: ignore[<audit>]` com justificativa, como em `pr-hygiene.yml`.
+- **zizmor**: `# zizmor: ignore[<audit>]` com justificativa na mesma linha do achado.
 
 Toda exceção passa por review; `CODEOWNERS` exige dono para `.github/`, `.semgrep/`, `scripts/`,
 `infra/` e `AGENTS.md`.
