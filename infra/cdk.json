@@ -106,8 +106,8 @@
     "@aws-cdk/s3-notifications:addS3TrustKeyPolicyForSnsSubscriptions": true,
     "projectName": "agentic-payments-x402",
     "x402FacilitatorUrl": "https://x402.org/facilitator",
-    "frontendOrigins": ["http://localhost:5173"],
     "bedrockModelId": "anthropic.claude-haiku-4-5-20251001-v1:0",
-    "bedrockInferenceRegions": ["us-east-1", "us-east-2", "us-west-2"]
+    "bedrockInferenceRegions": ["us-east-1", "us-east-2", "us-west-2"],
+    "localCallbackUrls": ["http://localhost:5173/", "http://localhost:8787/callback"]
   }
 }

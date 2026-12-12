@@ -8,7 +8,6 @@ import {
 } from 'aws-cdk-lib';
 import { AccessLogFormat } from 'aws-cdk-lib/aws-apigateway';
 import {
-  CorsHttpMethod,
   HttpApi,
   HttpMethod,
   HttpStage,
@@ -22,6 +21,7 @@ import * as iam from 'aws-cdk-lib/aws-iam';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as logs from 'aws-cdk-lib/aws-logs';
 import type { Construct } from 'constructs';
+import { FrontendHosting } from './frontend-hosting.js';
 
 /** Task attributes that only the API (at creation) and the wallet (amounts) may write. */
 export const PROTECTED_TASK_ATTRIBUTES = [
@@ -40,15 +40,17 @@ export interface BuyerStackProps extends StackProps {
   readonly codePath: string;
   /** Budget ledger from the wallet stack: the API creates each task there, with its ceiling. */
   readonly ledger: dynamodb.Table;
-  /** Browser origins allowed to call the API (the frontend). */
-  readonly allowedOrigins: string[];
+  /** Built frontend (`frontend/dist`), served by CloudFront together with the API. */
+  readonly frontendPath: string;
+  /** Extra sign-in callbacks for local use: the Vite dev server and the CLI. */
+  readonly localCallbackUrls: string[];
   /** ARN of the buyer agent on AgentCore, which the runner calls for each task. */
   readonly agentRuntimeArn: string;
 }
 
 /**
- * Buyer access: a Cognito user pool where nobody can sign up (users are invited by an admin) and
- * the buyer API, where every route requires a Cognito access token. API Gateway's JWT authorizer
+ * Buyer access: a Cognito user pool where nobody can sign up (users are invited by an admin), the
+ * frontend (S3 + CloudFront) and the buyer API, where every route requires a Cognito access token. API Gateway's JWT authorizer
  * rejects a request without a valid token before the Lambda runs, so nothing is created.
  *
  * The API is the only code that creates tasks, which is where the per-task ceiling is set.
@@ -56,6 +58,8 @@ export interface BuyerStackProps extends StackProps {
 export class BuyerStack extends Stack {
   public readonly userPool: cognito.UserPool;
   public readonly client: cognito.UserPoolClient;
+  public readonly loginDomain: cognito.UserPoolDomain;
+  public readonly frontend: FrontendHosting;
   public readonly api: HttpApi;
   public readonly role: iam.Role;
   public readonly runnerRole: iam.Role;
@@ -105,16 +109,49 @@ export class BuyerStack extends Stack {
       },
     );
 
+    // The API comes first: CloudFront serves it under the frontend's origin, and the login client
+    // needs that origin as its callback URL. Routes and the authorizer are added further down.
+    this.api = new HttpApi(this, 'BuyerApi', {
+      apiName: `${props.projectName}-buyer`,
+      description: 'Buyer API: every route requires a Cognito access token',
+      createDefaultStage: false,
+    });
+
+    // Cognito managed login: the app redirects there and never handles the password. Invited users
+    // set their own password on first sign-in.
+    this.loginDomain = this.userPool.addDomain('LoginDomain', {
+      cognitoDomain: { domainPrefix: `${props.projectName}-${this.account}` },
+    });
+
+    this.frontend = new FrontendHosting(this, 'Frontend', {
+      sitePath: props.frontendPath,
+      api: this.api,
+      authDomainUrl: this.loginDomain.baseUrl(),
+    });
+
+    const callbackUrls = [`${this.frontend.url}/`, ...props.localCallbackUrls];
     this.client = this.userPool.addClient('WebClient', {
       userPoolClientName: `${props.projectName}-web`,
       generateSecret: false,
-      authFlows: { userSrp: true },
+      oAuth: {
+        flows: { authorizationCodeGrant: true },
+        scopes: [cognito.OAuthScope.OPENID, cognito.OAuthScope.EMAIL],
+        callbackUrls,
+        logoutUrls: callbackUrls,
+      },
+      supportedIdentityProviders: [cognito.UserPoolClientIdentityProvider.COGNITO],
       preventUserExistenceErrors: true,
       enableTokenRevocation: true,
       accessTokenValidity: Duration.hours(1),
       idTokenValidity: Duration.hours(1),
       refreshTokenValidity: Duration.days(1),
     });
+
+    // No password flow on the client: sign-in happens only on Cognito's page (code + PKCE). Left
+    // empty, Cognito would default to SRP and custom auth, so only refresh is listed explicitly.
+    (this.client.node.defaultChild as cognito.CfnUserPoolClient).explicitAuthFlows = [
+      'ALLOW_REFRESH_TOKEN_AUTH',
+    ];
 
     const functionLogs = new logs.LogGroup(this, 'BuyerApiFunctionLogs', {
       retention: logs.RetentionDays.ONE_MONTH,
@@ -213,18 +250,6 @@ export class BuyerStack extends Stack {
       { jwtAudience: [this.client.userPoolClientId] },
     );
 
-    this.api = new HttpApi(this, 'BuyerApi', {
-      apiName: `${props.projectName}-buyer`,
-      description: 'Buyer API: every route requires a Cognito access token',
-      createDefaultStage: false,
-      corsPreflight: {
-        allowOrigins: props.allowedOrigins,
-        allowMethods: [CorsHttpMethod.GET, CorsHttpMethod.POST],
-        allowHeaders: ['authorization', 'content-type'],
-        maxAge: Duration.hours(1),
-      },
-    });
-
     const integration = new HttpLambdaIntegration('BuyerApiIntegration', handler);
     this.api.addRoutes({ path: '/tarefas', methods: [HttpMethod.POST], integration, authorizer });
     this.api.addRoutes({
@@ -250,6 +275,13 @@ export class BuyerStack extends Stack {
       },
     });
 
+    this.frontend.publish({
+      authDomain: this.loginDomain.baseUrl(),
+      userPoolClientId: this.client.userPoolClientId,
+    });
+
+    new CfnOutput(this, 'FrontendUrl', { value: this.frontend.url });
+    new CfnOutput(this, 'LoginDomainUrl', { value: this.loginDomain.baseUrl() });
     new CfnOutput(this, 'BuyerApiUrl', { value: this.api.apiEndpoint });
     new CfnOutput(this, 'UserPoolId', { value: this.userPool.userPoolId });
     new CfnOutput(this, 'UserPoolClientId', { value: this.client.userPoolClientId });

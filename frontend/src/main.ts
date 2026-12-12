@@ -1,0 +1,131 @@
+import { type TaskView, SessionExpired, createTask, getTask, isFinished } from './api.js';
+import { beginLogin, completeLogin, currentSession, logoutUrl } from './auth.js';
+import { checkCeiling, purchaseLabel, statusLabel } from './ceiling.js';
+import { type AppConfig, loadConfig } from './config.js';
+
+const POLL_MS = 3000;
+const redirectUri = `${window.location.origin}/`;
+const storage = window.sessionStorage;
+
+function element(id: string): HTMLElement {
+  const found = document.getElementById(id);
+  if (!found) throw new Error(`missing #${id}`);
+  return found;
+}
+
+function input(id: string): HTMLInputElement | HTMLTextAreaElement {
+  const found = element(id);
+  if (!(found instanceof HTMLInputElement || found instanceof HTMLTextAreaElement)) {
+    throw new Error(`#${id} is not a field`);
+  }
+  return found;
+}
+
+function show(id: string, visible: boolean): void {
+  element(id).hidden = !visible;
+}
+
+function say(text: string | undefined): void {
+  const message = element('message');
+  message.textContent = text ?? '';
+  message.hidden = !text;
+}
+
+function renderTask(task: TaskView): void {
+  element('task-status').textContent = statusLabel(task.status);
+  element('task-teto').textContent = `${task.tetoUsdc} USDC`;
+  element('task-gasto').textContent = `${task.gastoUsdc} USDC`;
+  element('task-reservado').textContent = `${task.reservadoUsdc} USDC`;
+  element('task-disponivel').textContent = `${task.disponivelUsdc} USDC`;
+  element('task-resposta').textContent = task.resposta ?? task.erro ?? 'Aguardando o agente…';
+  const rows = (task.compras ?? []).map((purchase) => {
+    const row = document.createElement('tr');
+    for (const text of [purchase.rota, purchaseLabel(purchase.status), purchase.gastoUsdc]) {
+      const cell = document.createElement('td');
+      cell.textContent = text;
+      row.append(cell);
+    }
+    return row;
+  });
+  if (rows.length === 0) {
+    const row = document.createElement('tr');
+    const cell = document.createElement('td');
+    cell.colSpan = 3;
+    cell.textContent = isFinished(task) ? 'Nenhuma: o agente não precisou comprar.' : '—';
+    row.append(cell);
+    rows.push(row);
+  }
+  element('task-compras').replaceChildren(...rows);
+}
+
+async function follow(config: AppConfig, id: string): Promise<void> {
+  for (;;) {
+    const session = currentSession(storage);
+    if (!session) return signIn(config);
+    const task = await getTask(fetch, session.accessToken, id);
+    renderTask(task);
+    if (isFinished(task)) return;
+    await new Promise((resolve) => setTimeout(resolve, POLL_MS));
+  }
+}
+
+async function signIn(config: AppConfig): Promise<void> {
+  window.location.assign(await beginLogin(config, storage, redirectUri));
+}
+
+function showForm(): void {
+  show('task', false);
+  show('task-form', true);
+  show('logout', true);
+}
+
+async function start(): Promise<void> {
+  const config = await loadConfig();
+  const url = new URL(window.location.href);
+  if (url.searchParams.has('code') || url.searchParams.has('error')) {
+    await completeLogin(config, storage, url, redirectUri);
+    window.history.replaceState(null, '', '/');
+  }
+
+  element('login-button').addEventListener('click', () => void signIn(config));
+  element('logout').addEventListener('click', () => {
+    window.location.assign(logoutUrl(config, storage, redirectUri));
+  });
+  element('new-task').addEventListener('click', showForm);
+  element('task-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    say(undefined);
+    const session = currentSession(storage);
+    if (!session) return void signIn(config);
+    const ceiling = checkCeiling(input('teto').value);
+    if (!ceiling.ok) {
+      element('advanced').setAttribute('open', '');
+      say(ceiling.message);
+      return;
+    }
+    const pergunta = input('pergunta').value;
+    void createTask(fetch, session.accessToken, { pergunta, tetoUsdc: ceiling.value })
+      .then((task) => {
+        show('task-form', false);
+        show('task', true);
+        renderTask(task);
+        return follow(config, task.id);
+      })
+      .catch(handleError);
+  });
+
+  if (currentSession(storage)) showForm();
+  else show('login', true);
+
+  function handleError(error: unknown): void {
+    if (error instanceof SessionExpired) {
+      show('task-form', false);
+      show('login', true);
+    }
+    say(error instanceof Error ? error.message : 'Algo deu errado.');
+  }
+}
+
+start().catch((error: unknown) => {
+  say(error instanceof Error ? error.message : 'Não foi possível abrir o app.');
+});

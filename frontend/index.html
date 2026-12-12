@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Agente de compras x402</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Agente de compras x402</h1>
+      <p class="sub">Qual loja oferece o menor preço final? · USDC de teste na Base Sepolia</p>
+      <button id="logout" type="button" hidden>Sair</button>
+    </header>
+
+    <main>
+      <p id="message" role="status" hidden></p>
+
+      <section id="login" hidden>
+        <p>Acesso só por convite. Entre com o e-mail e a senha que você recebeu.</p>
+        <button id="login-button" type="button">Entrar</button>
+      </section>
+
+      <form id="task-form" hidden>
+        <label for="pergunta">Pedido</label>
+        <textarea id="pergunta" name="pergunta" rows="3" maxlength="500" required>
+Onde este fone sai mais barato com entrega? É minha primeira compra na loja B. CEP 01001-000.</textarea>
+
+        <details id="advanced">
+          <summary>Opções avançadas</summary>
+          <label for="teto">Teto de gasto desta tarefa (USDC)</label>
+          <input id="teto" name="teto" inputmode="decimal" value="0.05" />
+          <p class="hint">
+            Padrão 0,05. Use 0 para desativar compras. Só este campo define o teto: pedir no texto
+            para gastar mais não muda nada.
+          </p>
+        </details>
+
+        <button type="submit">Enviar ao agente</button>
+      </form>
+
+      <section id="task" hidden>
+        <h2>Tarefa</h2>
+        <dl>
+          <dt>Status</dt>
+          <dd id="task-status"></dd>
+          <dt>Teto</dt>
+          <dd id="task-teto"></dd>
+          <dt>Gasto confirmado</dt>
+          <dd id="task-gasto"></dd>
+          <dt>Reservado</dt>
+          <dd id="task-reservado"></dd>
+          <dt>Disponível</dt>
+          <dd id="task-disponivel"></dd>
+        </dl>
+        <h3>Resposta</h3>
+        <pre id="task-resposta"></pre>
+        <h3>Consultas pagas</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Rota</th>
+              <th>Resultado</th>
+              <th>USDC</th>
+            </tr>
+          </thead>
+          <tbody id="task-compras"></tbody>
+        </table>
+        <button id="new-task" type="button">Nova tarefa</button>
+      </section>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
