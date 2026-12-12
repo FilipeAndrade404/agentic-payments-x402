@@ -29,6 +29,7 @@ jobs:
           cache-dependency-path: |
             infra/package-lock.json
             seller/package-lock.json
+            wallet/package-lock.json
       # One package at a time, so the log says which package failed.
       - name: infra
         working-directory: infra
@@ -46,6 +47,15 @@ jobs:
           npm run lint
           npm run typecheck
           npm test
+      - name: wallet
+        working-directory: wallet
+        run: |
+          npm ci --ignore-scripts
+          npm run format:check
+          npm run lint
+          npm run typecheck
+          npm test
+          npm run build
 
   infra:
     name: infra
