@@ -66,24 +66,18 @@ uvx semgrep scan --metrics=off --config p/default --config .semgrep/
 PATH="$(dirname "$(uvx --from semgrep which semgrep)"):$PATH" sh scripts/test-semgrep-rules.sh
 ```
 
-## Deploy
+## Deploy e uso
 
-Manual, pelo terminal, com um perfil da AWS configurado. **Não existe deploy por CI/CD** (proibido
-pelo desafio).
+Manual, pelo terminal. **Não existe deploy por CI/CD** (proibido pelo desafio). O roteiro completo,
+de um clone limpo até a primeira compra na Base Sepolia, está em [`docs/deploy.md`](docs/deploy.md):
+pré-requisitos, acesso ao modelo no Bedrock, build, `cdk deploy --all`, convite no Cognito, faucet
+da Circle para a carteira do buyer, uso pela página e pela CLI, e `cdk destroy --all`.
 
-```bash
-(cd seller && npm ci && npm run build)
-(cd wallet && npm ci && npm run build)
-(cd api && npm ci && npm run build)
-(cd frontend && npm ci && npm run build)
-(cd agent && uv run --locked python build.py)
-cd infra
-npx cdk deploy --all
-```
+O roteiro das evidências (402 das três rotas, teste de acesso, compra útil, teto insuficiente, dados
+gratuitos e carteira) está em [`docs/evidencias.md`](docs/evidencias.md).
 
 > Cada carteira (buyer e seller) é uma chave KMS assimétrica: cerca de US$ 1 por mês cada,
-> enquanto existir. Lambda, HTTP API e DynamoDB sob demanda ficam praticamente em zero no volume
-> do desafio. `npx cdk destroy --all` apaga tudo e agenda a exclusão das chaves (janela de 7 dias).
+> enquanto existir. O resto cobra por uso e fica em centavos no volume do desafio.
 
 ## Plano
 
@@ -96,4 +90,6 @@ npx cdk deploy --all
 - [x] PR 7 · Agente na AWS: AgentCore Runtime e execução da tarefa em segundo plano
 - [x] PR 8 · Frontend no CloudFront: login pelo Cognito, Opções avançadas (teto) e resultado
 - [x] PR 9 · CLI com o mesmo login, o teto por `--teto` e o teste de acesso sem token
-- [ ] Evidências, viabilidade econômica e README final
+- [x] PR 10 · Roteiro de deploy, comando das carteiras e roteiro das evidências
+- [ ] Viabilidade econômica e KPI (20 carrinhos simulados)
+- [ ] Evidências do deploy e README final
