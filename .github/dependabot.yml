@@ -92,8 +92,8 @@ updates:
       # Tipos acompanham o runtime: Node 24 (.nvmrc). Suba junto com o Node.
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
-      # Fica na mesma versão exata que o viem usa (1.9.1). A 2.x muda a API e os caminhos de
-      # import, e instalaria uma segunda cópia da biblioteca de curvas. Suba junto com o viem.
+      # Só os testes usam (para simular o KMS). A 2.x muda o retorno de sign() e os caminhos de
+      # import: migre os helpers de teste no mesmo PR.
       - dependency-name: '@noble/curves'
         update-types: ['version-update:semver-major']
     groups:

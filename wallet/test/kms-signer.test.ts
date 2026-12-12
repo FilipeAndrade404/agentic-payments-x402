@@ -9,6 +9,7 @@ import {
 } from 'viem';
 import { describe, expect, it } from 'vitest';
 import { CHAIN_ID, TRANSFER_WITH_AUTHORIZATION_TYPES, USDC_ADDRESS } from '../src/config.js';
+import { SECP256K1_N } from '../src/der.js';
 import { PaymentBlocked } from '../src/errors.js';
 import { assertTransfer, createKmsSigner, toEvmSignature } from '../src/kms-signer.js';
 import { OTHER_ADDRESS, SELLER_PAY_TO, fakeKms } from './helpers.js';
@@ -134,9 +135,9 @@ describe('toEvmSignature', () => {
     const { kms, address } = fakeKms({ highS: true });
     const digest = hashTypedData(transfer(address) as Parameters<typeof hashTypedData>[0]);
     const der = await kms.sign('k', hexToBytes(digest));
-    expect(secp256k1.Signature.fromDER(der).hasHighS()).toBe(true);
+    expect(secp256k1.Signature.fromBytes(der, 'der').hasHighS()).toBe(true);
     const signature = await toEvmSignature(der, digest, address);
-    expect(BigInt(parseSignature(signature).s) <= secp256k1.CURVE.n / 2n).toBe(true);
+    expect(BigInt(parseSignature(signature).s) <= SECP256K1_N / 2n).toBe(true);
   });
 
   it('fails when the signature belongs to another key', async () => {

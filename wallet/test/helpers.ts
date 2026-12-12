@@ -17,6 +17,7 @@ import type { KmsPort } from '../src/kms-signer.js';
 import { type Balance, type BudgetStore, formatUsdc, type Reservation } from '../src/ledger.js';
 import type { WalletDeps } from '../src/pay.js';
 import { addressFromSpki } from '../src/wallet-address.js';
+import { SECP256K1_N } from '../src/der.js';
 
 export const SELLER_URL = new URL('https://seller.example.test');
 export const SELLER_PAY_TO: Address = '0x000000000000000000000000000000000000dEaD';
@@ -33,7 +34,7 @@ const SPKI_PREFIX = Uint8Array.from(
  * it (digest in, DER signature out). Production code never sees a private key.
  */
 export function fakeKms(options: { highS?: boolean } = {}) {
-  const secret = secp256k1.utils.randomPrivateKey();
+  const secret = secp256k1.utils.randomSecretKey();
   const spki = new Uint8Array([...SPKI_PREFIX, ...secp256k1.getPublicKey(secret, false)]);
   const signCalls: Uint8Array[] = [];
   const kms: KmsPort = {
@@ -42,8 +43,8 @@ export function fakeKms(options: { highS?: boolean } = {}) {
       signCalls.push(digest);
       const signature = secp256k1.sign(digest, secret);
       const der = options.highS
-        ? new secp256k1.Signature(signature.r, secp256k1.CURVE.n - signature.s).toDERRawBytes()
-        : signature.toDERRawBytes();
+        ? new secp256k1.Signature(signature.r, SECP256K1_N - signature.s).toBytes('der')
+        : signature.toBytes('der');
       return Promise.resolve(der);
     },
   };
