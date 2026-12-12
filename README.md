@@ -65,18 +65,20 @@ pelo desafio).
 
 ```bash
 (cd seller && npm ci && npm run build)
+(cd wallet && npm ci && npm run build)
 cd infra
 npx cdk deploy --all
 ```
 
 > Cada carteira (buyer e seller) é uma chave KMS assimétrica: cerca de US$ 1 por mês cada,
-> enquanto existir. `npx cdk destroy --all` agenda a exclusão das chaves (janela de 7 dias).
+> enquanto existir. Lambda, HTTP API e DynamoDB sob demanda ficam praticamente em zero no volume
+> do desafio. `npx cdk destroy --all` apaga tudo e agenda a exclusão das chaves (janela de 7 dias).
 
 ## Plano
 
 - [x] PR 1 · Pipeline: portões de qualidade, carteira KMS e role de pagamento
 - [x] PR 2 · Seller: três rotas x402 (cupons, cupom aplicável, frete) com dados fictícios
 - [x] PR 3 · Carteira: validação do 402, teto com reservas e assinatura EIP-3009 no KMS (código)
-- [ ] Carteira na AWS: tabela do teto e Lambda de pagamento com a role que assina
+- [x] PR 4 · Carteira na AWS: tabela do teto e Lambda de pagamento com a role que assina
 - [ ] Agente: Strands no AgentCore, Cognito por convite, frontend com opções avançadas
 - [ ] Evidências, viabilidade econômica e README final

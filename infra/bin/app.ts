@@ -21,13 +21,20 @@ const env = {
   ...(process.env.CDK_DEFAULT_REGION && { region: process.env.CDK_DEFAULT_REGION }),
 };
 
-new WalletStack(app, `${projectName}-wallet`, { projectName, env });
-
-new SellerStack(app, `${projectName}-seller`, {
+const seller = new SellerStack(app, `${projectName}-seller`, {
   projectName,
   // Built by `npm run build` in seller/ (the CI `infra` job builds it before synth).
   codePath: fileURLToPath(new URL('../../seller/dist', import.meta.url)),
   facilitatorUrl: requiredContext('x402FacilitatorUrl'),
+  env,
+});
+
+new WalletStack(app, `${projectName}-wallet`, {
+  projectName,
+  // Built by `npm run build` in wallet/.
+  codePath: fileURLToPath(new URL('../../wallet/dist', import.meta.url)),
+  sellerWalletKeyArn: seller.walletKey.keyArn,
+  sellerApiUrl: seller.api.apiEndpoint,
   env,
 });
 

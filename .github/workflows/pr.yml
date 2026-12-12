@@ -75,9 +75,15 @@ jobs:
           cache-dependency-path: |
             infra/package-lock.json
             seller/package-lock.json
-      # The seller stack bundles seller/dist, so synth needs the build (build only, never deploy).
+            wallet/package-lock.json
+      # The stacks bundle seller/dist and wallet/dist, so synth needs the builds (never a deploy).
       - name: Build seller
         working-directory: seller
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+      - name: Build wallet
+        working-directory: wallet
         run: |
           npm ci --ignore-scripts
           npm run build
