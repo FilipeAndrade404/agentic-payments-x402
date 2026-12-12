@@ -25,3 +25,9 @@ with a `reason`.
 - `agentic-payments-x402-seller`: the seller API (Lambda on Node.js 26, arm64, behind an HTTP API
   with throttling and access logs) and its receiving wallet, a second secp256k1 KMS key the seller
   can only read (`kms:GetPublicKey`). Synth needs `seller/dist`: run `npm run build` in `seller/`.
+- `agentic-payments-x402-buyer`: buyer access. A Cognito user pool with public sign-up disabled
+  (users are invited by an admin) and the buyer API (HTTP API + Lambda). Every route goes through a
+  JWT authorizer for the pool's web client, so a request without a valid token gets 401 before the
+  Lambda runs. The API role can create and read tasks in the ledger (`PutItem`, `GetItem`), never
+  update them, so a ceiling cannot change after the task exists. Browser origins come from the
+  `frontendOrigins` context. Synth needs `api/dist`: run `npm run build` in `api/`.

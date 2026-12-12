@@ -1,6 +1,8 @@
+import { HttpMethod } from 'aws-cdk-lib/aws-apigatewayv2';
+import { HttpUrlIntegration } from 'aws-cdk-lib/aws-apigatewayv2-integrations';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import { describe, expect, it } from 'vitest';
-import { buildSellerStack, buildStack, withNag } from './helpers.js';
+import { buildBuyerStack, buildSellerStack, buildStack, withNag } from './helpers.js';
 
 describe('cdk-nag AwsSolutions', () => {
   it.each([
@@ -8,6 +10,8 @@ describe('cdk-nag AwsSolutions', () => {
     ['wallet, environment-agnostic', () => buildStack({ envAgnostic: true })],
     ['seller, concrete account/region', () => buildSellerStack()],
     ['seller, environment-agnostic', () => buildSellerStack({ envAgnostic: true })],
+    ['buyer, concrete account/region', () => buildBuyerStack()],
+    ['buyer, environment-agnostic', () => buildBuyerStack({ envAgnostic: true })],
   ])('synthesizes with no unacknowledged findings: %s', (_label, build) => {
     const { app } = build();
     expect(() => withNag(app).synth()).not.toThrow();
@@ -26,5 +30,15 @@ describe('cdk-nag AwsSolutions', () => {
     const { app, stack } = buildSellerStack();
     stack.role.addToPolicy(new iam.PolicyStatement({ actions: ['kms:Sign'], resources: ['*'] }));
     expect(() => withNag(app).synth()).toThrow(/AwsSolutions-IAM5/);
+  });
+
+  it('blocks a buyer API route without an authorizer', () => {
+    const { app, stack } = buildBuyerStack();
+    stack.api.addRoutes({
+      path: '/aberta',
+      methods: [HttpMethod.GET],
+      integration: new HttpUrlIntegration('Open', 'https://example.com'),
+    });
+    expect(() => withNag(app).synth()).toThrow(/AwsSolutions-APIG4/);
   });
 });

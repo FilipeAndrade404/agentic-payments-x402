@@ -2,6 +2,7 @@
 import { fileURLToPath } from 'node:url';
 import { App, Validations } from 'aws-cdk-lib';
 import { AwsSolutionsChecks } from 'cdk-nag';
+import { BuyerStack } from '../lib/buyer-stack.js';
 import { SellerStack } from '../lib/seller-stack.js';
 import { WalletStack } from '../lib/wallet-stack.js';
 
@@ -11,6 +12,18 @@ function requiredContext(key: string): string {
   const value: unknown = app.node.tryGetContext(key);
   if (typeof value !== 'string' || value.length === 0) {
     throw new Error(`Missing context value "${key}" (see cdk.json)`);
+  }
+  return value;
+}
+
+function requiredList(key: string): string[] {
+  const value: unknown = app.node.tryGetContext(key);
+  if (
+    !Array.isArray(value) ||
+    value.length === 0 ||
+    !value.every((item) => typeof item === 'string')
+  ) {
+    throw new Error(`Missing context list "${key}" (see cdk.json)`);
   }
   return value;
 }
@@ -29,12 +42,21 @@ const seller = new SellerStack(app, `${projectName}-seller`, {
   env,
 });
 
-new WalletStack(app, `${projectName}-wallet`, {
+const wallet = new WalletStack(app, `${projectName}-wallet`, {
   projectName,
   // Built by `npm run build` in wallet/.
   codePath: fileURLToPath(new URL('../../wallet/dist', import.meta.url)),
   sellerWalletKeyArn: seller.walletKey.keyArn,
   sellerApiUrl: seller.api.apiEndpoint,
+  env,
+});
+
+new BuyerStack(app, `${projectName}-buyer`, {
+  projectName,
+  // Built by `npm run build` in api/.
+  codePath: fileURLToPath(new URL('../../api/dist', import.meta.url)),
+  ledger: wallet.ledger,
+  allowedOrigins: requiredList('frontendOrigins'),
   env,
 });
 

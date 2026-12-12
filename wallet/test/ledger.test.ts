@@ -1,7 +1,7 @@
-import { GetCommand, PutCommand, TransactWriteCommand } from '@aws-sdk/lib-dynamodb';
+import { GetCommand, TransactWriteCommand } from '@aws-sdk/lib-dynamodb';
 import { describe, expect, it, vi } from 'vitest';
 import { PaymentBlocked } from '../src/errors.js';
-import { DynamoBudgetStore, MAX_CEILING, formatUsdc } from '../src/ledger.js';
+import { DynamoBudgetStore, formatUsdc } from '../src/ledger.js';
 
 const NOW = Date.parse('2026-12-11T12:00:00Z');
 
@@ -44,34 +44,6 @@ const reservation = {
 };
 
 describe('DynamoBudgetStore', () => {
-  it('creates a task with its ceiling only if it does not exist yet', async () => {
-    const { db, sent } = stubDb();
-    await new DynamoBudgetStore(db, 'ledger', () => NOW).createTask('task-0001', 50000, 'user-1');
-    expect(sent[0]).toBeInstanceOf(PutCommand);
-    expect(firstInput(sent)).toEqual({
-      TableName: 'ledger',
-      Item: {
-        pk: 'TASK#task-0001',
-        sk: 'TASK',
-        owner: 'user-1',
-        ceiling: 50000,
-        confirmed: 0,
-        reserved: 0,
-        available: 50000,
-        createdAt: '2026-12-11T12:00:00.000Z',
-      },
-      ConditionExpression: 'attribute_not_exists(pk)',
-    });
-  });
-
-  it.each([-1, 0.5, MAX_CEILING + 1, Number.NaN])('refuses the ceiling %s', async (ceiling) => {
-    const { db, sent } = stubDb();
-    await expect(
-      new DynamoBudgetStore(db, 'ledger').createTask('task-0001', ceiling, 'u'),
-    ).rejects.toThrow(RangeError);
-    expect(sent).toHaveLength(0);
-  });
-
   it('reserves with one conditional transaction: budget check and reservation together', async () => {
     const { db, sent } = stubDb();
     await new DynamoBudgetStore(db, 'ledger', () => NOW).reserve(reservation);

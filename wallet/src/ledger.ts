@@ -1,7 +1,6 @@
 import {
   type DynamoDBDocumentClient,
   GetCommand,
-  PutCommand,
   TransactWriteCommand,
 } from '@aws-sdk/lib-dynamodb';
 import { PaymentBlocked } from './errors.js';
@@ -25,7 +24,10 @@ export interface Reservation {
   payTo: string;
 }
 
-/** Ceiling, reservations and confirmed spend of each task. Only the backend writes the ceiling. */
+/**
+ * Ceiling, reservations and confirmed spend of each task. The wallet never creates a task or sets
+ * a ceiling: the buyer API (api/) does, after checking the user's access token.
+ */
 export interface BudgetStore {
   /** Holds `amount` against the task's budget, or throws PaymentBlocked. Atomic. */
   reserve(reservation: Reservation): Promise<void>;
@@ -35,9 +37,6 @@ export interface BudgetStore {
   release(taskId: string, paymentId: string, amount: number, reason: string): Promise<void>;
   balance(taskId: string): Promise<Balance | undefined>;
 }
-
-/** Highest ceiling the backend accepts: 1 USDC per task. */
-export const MAX_CEILING = 1_000_000;
 
 const taskKey = (taskId: string) => ({ pk: `TASK#${taskId}`, sk: 'TASK' });
 const paymentKey = (taskId: string, paymentId: string) => ({
@@ -56,28 +55,6 @@ export class DynamoBudgetStore implements BudgetStore {
     private readonly tableName: string,
     private readonly now: () => number = Date.now,
   ) {}
-
-  /** Creates a task with its ceiling. Called by the backend API only, never by the agent. */
-  async createTask(taskId: string, ceiling: number, owner: string): Promise<void> {
-    if (!Number.isSafeInteger(ceiling) || ceiling < 0 || ceiling > MAX_CEILING) {
-      throw new RangeError(`ceiling must be an integer between 0 and ${String(MAX_CEILING)}`);
-    }
-    await this.db.send(
-      new PutCommand({
-        TableName: this.tableName,
-        Item: {
-          ...taskKey(taskId),
-          owner,
-          ceiling,
-          confirmed: 0,
-          reserved: 0,
-          available: ceiling,
-          createdAt: new Date(this.now()).toISOString(),
-        },
-        ConditionExpression: 'attribute_not_exists(pk)',
-      }),
-    );
-  }
 
   async balance(taskId: string): Promise<Balance | undefined> {
     const { Item } = await this.db.send(

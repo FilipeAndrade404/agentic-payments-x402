@@ -31,6 +31,7 @@ escrito por pessoas ou por agentes. Veja [`docs/pipeline.md`](docs/pipeline.md).
 infra/                      CDK em TypeScript (+ cdk-nag): carteira KMS do buyer, role de pagamento e seller
 seller/                     API x402 do seller (Hono + @x402/hono) na AWS Lambda
 wallet/                     carteira do buyer: valida o 402, reserva no teto e assina no KMS
+api/                        API do buyer: cria a tarefa com o teto (token de acesso do Cognito)
 scripts/                    aplicar o ruleset, testar as regras do Semgrep
 AGENTS.md                   instruções para agentes de código (CLAUDE.md importa este arquivo)
 .env.example                exemplo de configuração com valores fictícios
@@ -47,6 +48,7 @@ Use o npm 11.10 ou mais novo (vem com o Node 24 atualizado): só ele respeita o
 ```bash
 (cd seller && npm ci && npm run check)   # format, lint, tipos, testes e build da Lambda
 (cd wallet && npm ci && npm run check)   # idem, para a Lambda de pagamento do buyer
+(cd api && npm ci && npm run check)      # idem, para a API do buyer
 (cd infra && npm ci && npm run check)    # format, lint, tipos, testes, synth + cdk-nag
 uvx pre-commit install                   # hooks de pre-commit e commit-msg
 ```
@@ -66,6 +68,7 @@ pelo desafio).
 ```bash
 (cd seller && npm ci && npm run build)
 (cd wallet && npm ci && npm run build)
+(cd api && npm ci && npm run build)
 cd infra
 npx cdk deploy --all
 ```
