@@ -30,6 +30,7 @@ jobs:
             infra/package-lock.json
             seller/package-lock.json
             wallet/package-lock.json
+            api/package-lock.json
       # One package at a time, so the log says which package failed.
       - name: infra
         working-directory: infra
@@ -49,6 +50,15 @@ jobs:
           npm test
       - name: wallet
         working-directory: wallet
+        run: |
+          npm ci --ignore-scripts
+          npm run format:check
+          npm run lint
+          npm run typecheck
+          npm test
+          npm run build
+      - name: api
+        working-directory: api
         run: |
           npm ci --ignore-scripts
           npm run format:check
@@ -76,7 +86,8 @@ jobs:
             infra/package-lock.json
             seller/package-lock.json
             wallet/package-lock.json
-      # The stacks bundle seller/dist and wallet/dist, so synth needs the builds (never a deploy).
+            api/package-lock.json
+      # The stacks bundle seller/, wallet/ and api/ dist, so synth needs the builds (never a deploy).
       - name: Build seller
         working-directory: seller
         run: |
@@ -84,6 +95,11 @@ jobs:
           npm run build
       - name: Build wallet
         working-directory: wallet
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+      - name: Build api
+        working-directory: api
         run: |
           npm ci --ignore-scripts
           npm run build

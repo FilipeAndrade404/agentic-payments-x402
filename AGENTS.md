@@ -19,6 +19,7 @@ Agente de pagamentos com **x402** na AWS. Dois lados da compra:
 infra/      CDK em TypeScript (+ cdk-nag): carteira KMS do buyer, role de pagamento e seller
 seller/     API x402 do seller (Hono + @x402/hono) na AWS Lambda; dados fictícios em src/catalog.ts
 wallet/     Lambda de pagamento do buyer: valida o 402, reserva no teto (DynamoDB) e assina no KMS
+api/        API do buyer (Hono): cria tarefas com o teto; toda rota exige token de acesso do Cognito
 .semgrep/   regras Semgrep do projeto, cada uma com fixture de teste
 .github/    workflows, Dependabot, ruleset, CODEOWNERS, template de PR
 docs/       pipeline.md: onde cada boa prática vive
@@ -29,6 +30,7 @@ docs/       pipeline.md: onde cada boa prática vive
 ```bash
 (cd seller && npm ci && npm run check)  # format, lint, tipos, testes (>= 80%), build da Lambda
 (cd wallet && npm ci && npm run check)  # idem
+(cd api && npm ci && npm run check)     # idem
 (cd infra && npm ci && npm run check)   # format, lint, tipos, testes (>= 80%), synth + cdk-nag
 uvx pre-commit run --all-files
 uvx semgrep scan --metrics=off --config p/default --config .semgrep/ --error
@@ -62,6 +64,8 @@ PATH="$PATH" sh scripts/test-semgrep-rules.sh   # precisa do semgrep no PATH
   (como `nag.test.ts`) vale mais que um que só prova que passa.
 - Dependência nova: versão exata, lockfile commitado, sem scripts de instalação e publicada há pelo
   menos 7 dias (`.npmrc` de cada pacote; exige npm 11.10+ para valer).
+- Teto: só `api/` cria a tarefa, e o teto é gravado nesse momento. Nenhuma role pode alterá-lo
+  depois (a da API não tem `UpdateItem`; a da carteira só move valores entre saldo e reservas).
 - Pagamento do buyer: só `wallet/` assina. A ordem é fixa: ler o 402, validar contra a config,
   reservar no teto e só então assinar (`wallet/src/pay.ts`). Não crie outro caminho até o KMS.
 - Rotas pagas do seller: preço, descrição, cobertura e atualização vivem só em

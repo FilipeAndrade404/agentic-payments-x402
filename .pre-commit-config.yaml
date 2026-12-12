@@ -92,3 +92,21 @@ repos:
         language: system
         files: ^wallet/.*\.ts$
         pass_filenames: false
+
+      # api/ (TypeScript): same checks, its own lockfile (rode `npm ci` em api/ antes).
+      - id: prettier-api
+        name: prettier (api)
+        entry: api/node_modules/.bin/prettier --write --ignore-unknown
+        language: system
+        files: ^api/
+      - id: eslint-api
+        name: eslint (api)
+        entry: bash -c 'cd api && node_modules/.bin/eslint --fix "${@#api/}"' --
+        language: system
+        files: ^api/.*\.ts$
+      - id: tsc-api
+        name: tsc --noEmit (api)
+        entry: bash -c 'cd api && npm run --silent typecheck'
+        language: system
+        files: ^api/.*\.ts$
+        pass_filenames: false
