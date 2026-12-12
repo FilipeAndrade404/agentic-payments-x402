@@ -7,6 +7,10 @@ import { WalletStack } from '../lib/wallet-stack.js';
 export const PROJECT_NAME = 'agentic-payments-x402';
 export const FACILITATOR_URL = 'https://x402.org/facilitator';
 const SELLER_CODE = fileURLToPath(new URL('./fixtures/seller-lambda', import.meta.url));
+const WALLET_CODE = fileURLToPath(new URL('./fixtures/wallet-lambda', import.meta.url));
+export const SELLER_KEY_ARN =
+  'arn:aws:kms:us-east-1:123456789012:key/11111111-2222-3333-4444-555555555555';
+export const SELLER_API_URL = 'https://seller.example.test';
 
 interface BuildOptions {
   /** Synthesize without account/region, as `cdk synth` does in CI. */
@@ -21,7 +25,13 @@ function newApp({ envAgnostic = false }: BuildOptions) {
 
 export function buildStack(options: BuildOptions = {}): { app: App; stack: WalletStack } {
   const { app, env } = newApp(options);
-  const stack = new WalletStack(app, 'TestStack', { projectName: PROJECT_NAME, ...env });
+  const stack = new WalletStack(app, 'TestStack', {
+    projectName: PROJECT_NAME,
+    codePath: WALLET_CODE,
+    sellerWalletKeyArn: SELLER_KEY_ARN,
+    sellerApiUrl: SELLER_API_URL,
+    ...env,
+  });
   return { app, stack };
 }
 

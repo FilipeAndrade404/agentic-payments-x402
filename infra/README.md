@@ -17,7 +17,11 @@ with a `reason`.
 
 - `agentic-payments-x402-wallet`: the buyer wallet, an AWS KMS key on secp256k1
   (`ECC_SECG_P256K1`, `SIGN_VERIFY`), and the payment role, the only principal allowed to call
-  `kms:Sign` on it (IAM policy + explicit deny in the key policy).
+  `kms:Sign` on it (IAM policy + explicit deny in the key policy). The payment Lambda runs with
+  that role, next to the budget ledger (DynamoDB, on demand, point-in-time recovery). The role can
+  read and update ledger items but not scan or delete them, and it can only read the seller key's
+  address. The Lambda has no URL or API: only the agent (next PR) will be allowed to invoke it.
+  Synth needs `wallet/dist`: run `npm run build` in `wallet/`. Depends on the seller stack.
 - `agentic-payments-x402-seller`: the seller API (Lambda on Node.js 26, arm64, behind an HTTP API
   with throttling and access logs) and its receiving wallet, a second secp256k1 KMS key the seller
   can only read (`kms:GetPublicKey`). Synth needs `seller/dist`: run `npm run build` in `seller/`.
