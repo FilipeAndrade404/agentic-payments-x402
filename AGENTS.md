@@ -16,7 +16,8 @@ Agente de pagamentos com **x402** na AWS. Dois lados da compra:
 ## Estrutura
 
 ```
-infra/      CDK em TypeScript (+ cdk-nag). Hoje: carteira KMS do buyer e role de pagamento.
+infra/      CDK em TypeScript (+ cdk-nag): carteira KMS do buyer, role de pagamento e seller
+seller/     API x402 do seller (Hono + @x402/hono) na AWS Lambda; dados fictícios em src/catalog.ts
 .semgrep/   regras Semgrep do projeto, cada uma com fixture de teste
 .github/    workflows, Dependabot, ruleset, CODEOWNERS, template de PR
 docs/       pipeline.md: onde cada boa prática vive
@@ -25,8 +26,9 @@ docs/       pipeline.md: onde cada boa prática vive
 ## Antes de abrir um PR
 
 ```bash
-cd infra && npm ci && npm run check   # format, lint, tipos, testes (cobertura >= 80%), synth + cdk-nag
-cd .. && uvx pre-commit run --all-files
+(cd seller && npm ci && npm run check)  # format, lint, tipos, testes (>= 80%), build da Lambda
+(cd infra && npm ci && npm run check)   # format, lint, tipos, testes (>= 80%), synth + cdk-nag
+uvx pre-commit run --all-files
 uvx semgrep scan --metrics=off --config p/default --config .semgrep/ --error
 PATH="$PATH" sh scripts/test-semgrep-rules.sh   # precisa do semgrep no PATH
 ```
@@ -56,6 +58,9 @@ PATH="$PATH" sh scripts/test-semgrep-rules.sh   # precisa do semgrep no PATH
 - Escopos aceitos: `infra`, `seller`, `buyer`, `agent`, `frontend`, `wallet`, `ci`, `deps`, `docs`.
 - Toda mudança de regra de negócio vem com teste. Um teste que prova que o portão bloqueia
   (como `nag.test.ts`) vale mais que um que só prova que passa.
-- Dependência nova: versão exata, lockfile commitado, sem scripts de instalação (`infra/.npmrc`).
+- Dependência nova: versão exata, lockfile commitado, sem scripts de instalação e publicada há pelo
+  menos 7 dias (`.npmrc` de cada pacote; exige npm 11.10+ para valer).
+- Rotas pagas do seller: preço, descrição, cobertura e atualização vivem só em
+  `seller/src/offers.ts`, que alimenta o HTTP 402 e a vitrine grátis `GET /ofertas`.
 - Não altere workflows, regras do Semgrep, ruleset ou este arquivo sem explicar o porquê no PR:
   eles exigem aprovação do dono em `CODEOWNERS`.

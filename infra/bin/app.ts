@@ -1,21 +1,34 @@
 #!/usr/bin/env node
+import { fileURLToPath } from 'node:url';
 import { App, Validations } from 'aws-cdk-lib';
 import { AwsSolutionsChecks } from 'cdk-nag';
+import { SellerStack } from '../lib/seller-stack.js';
 import { WalletStack } from '../lib/wallet-stack.js';
 
 const app = new App();
 
-const projectName: unknown = app.node.tryGetContext('projectName');
-if (typeof projectName !== 'string' || projectName.length === 0) {
-  throw new Error('Missing context value "projectName" (see cdk.json)');
+function requiredContext(key: string): string {
+  const value: unknown = app.node.tryGetContext(key);
+  if (typeof value !== 'string' || value.length === 0) {
+    throw new Error(`Missing context value "${key}" (see cdk.json)`);
+  }
+  return value;
 }
 
-new WalletStack(app, `${projectName}-wallet`, {
+const projectName = requiredContext('projectName');
+const env = {
+  ...(process.env.CDK_DEFAULT_ACCOUNT && { account: process.env.CDK_DEFAULT_ACCOUNT }),
+  ...(process.env.CDK_DEFAULT_REGION && { region: process.env.CDK_DEFAULT_REGION }),
+};
+
+new WalletStack(app, `${projectName}-wallet`, { projectName, env });
+
+new SellerStack(app, `${projectName}-seller`, {
   projectName,
-  env: {
-    ...(process.env.CDK_DEFAULT_ACCOUNT && { account: process.env.CDK_DEFAULT_ACCOUNT }),
-    ...(process.env.CDK_DEFAULT_REGION && { region: process.env.CDK_DEFAULT_REGION }),
-  },
+  // Built by `npm run build` in seller/ (the CI `infra` job builds it before synth).
+  codePath: fileURLToPath(new URL('../../seller/dist', import.meta.url)),
+  facilitatorUrl: requiredContext('x402FacilitatorUrl'),
+  env,
 });
 
 // cdk-nag v3 runs as a CDK policy-validation plugin: unacknowledged errors fail `cdk synth`.

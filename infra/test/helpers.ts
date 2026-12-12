@@ -1,15 +1,37 @@
+import { fileURLToPath } from 'node:url';
 import { App, Validations } from 'aws-cdk-lib';
 import { AwsSolutionsChecks } from 'cdk-nag';
+import { SellerStack } from '../lib/seller-stack.js';
 import { WalletStack } from '../lib/wallet-stack.js';
 
 export const PROJECT_NAME = 'agentic-payments-x402';
+export const FACILITATOR_URL = 'https://x402.org/facilitator';
+const SELLER_CODE = fileURLToPath(new URL('./fixtures/seller-lambda', import.meta.url));
 
-/** @param envAgnostic synthesize without account/region, as `cdk synth` does in CI. */
-export function buildStack({ envAgnostic = false } = {}): { app: App; stack: WalletStack } {
+interface BuildOptions {
+  /** Synthesize without account/region, as `cdk synth` does in CI. */
+  readonly envAgnostic?: boolean;
+}
+
+function newApp({ envAgnostic = false }: BuildOptions) {
   const app = new App();
-  const stack = new WalletStack(app, 'TestStack', {
+  const env = envAgnostic ? {} : { env: { account: '123456789012', region: 'us-east-1' } };
+  return { app, env };
+}
+
+export function buildStack(options: BuildOptions = {}): { app: App; stack: WalletStack } {
+  const { app, env } = newApp(options);
+  const stack = new WalletStack(app, 'TestStack', { projectName: PROJECT_NAME, ...env });
+  return { app, stack };
+}
+
+export function buildSellerStack(options: BuildOptions = {}): { app: App; stack: SellerStack } {
+  const { app, env } = newApp(options);
+  const stack = new SellerStack(app, 'TestSellerStack', {
     projectName: PROJECT_NAME,
-    ...(!envAgnostic && { env: { account: '123456789012', region: 'us-east-1' } }),
+    codePath: SELLER_CODE,
+    facilitatorUrl: FACILITATOR_URL,
+    ...env,
   });
   return { app, stack };
 }
