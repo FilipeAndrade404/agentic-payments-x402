@@ -27,8 +27,8 @@ juntos.
 
 | Check               | Ferramenta                                                                            | Bloqueia?             |
 | ------------------- | ------------------------------------------------------------------------------------- | --------------------- |
-| `quality`           | Prettier · ESLint (`strictTypeChecked`) · `tsc --noEmit` · Vitest com cobertura ≥ 80%, em `infra/`, `seller/`, `wallet/` e `api/`; Ruff (lint + format) e pytest com cobertura ≥ 80% em `agent/` | Sim |
-| `infra`             | build do seller, da carteira, da API e do agente + `cdk synth` com cdk-nag `AwsSolutionsChecks`                        | Sim                   |
+| `quality`           | Prettier · ESLint (`strictTypeChecked`) · `tsc --noEmit` · Vitest com cobertura ≥ 80%, em `infra/`, `seller/`, `wallet/`, `api/` e `frontend/`; Ruff (lint + format) e pytest com cobertura ≥ 80% em `agent/` | Sim |
+| `infra`             | build do seller, da carteira, da API, do frontend e do agente + `cdk synth` com cdk-nag `AwsSolutionsChecks`                        | Sim                   |
 | `semgrep`           | `p/default` + regras de `.semgrep/` + teste das regras próprias                       | Só severidade `ERROR` |
 | `secrets`           | gitleaks no histórico                                                                 | Sim                   |
 | `workflows`         | zizmor                                                                                | Sim                   |
@@ -60,6 +60,10 @@ Cada arquivo `.semgrep/<nome>.yml` tem fixtures `.semgrep/<nome>.ts` e/ou `.py`,
   pool de teste só por convite, sem dinheiro real; a senha forte e o cadastro fechado ficam no lugar.
   E `AwsSolutions-IAM5` granular em [`agent-stack.ts`](../infra/lib/agent-stack.ts): o log group do
   AgentCore tem um id gerado na criação, então a role aponta para o prefixo do projeto.
+  Em [`frontend-hosting.ts`](../infra/lib/frontend-hosting.ts): `CFR1` (sem bloqueio por país),
+  `CFR2` (sem WAF, que é pago; a API exige token e tem throttling), `CFR4` (certificado padrão do
+  CloudFront), `S1` no bucket que recebe os logs, `L1` no handler gerenciado do `BucketDeployment` e
+  `IAM5` só nos objetos do site (a política gerada, com curingas, é trocada pelas chamadas exatas).
 - **Semgrep**: `// nosemgrep: <rule-id>` na linha em que o achado começa, com um comentário explicando o
   porquê. A regra `cdk-iam-wildcard-resource` já ignora políticas de recurso (com `principals`),
   como a política da chave KMS em [`wallet-stack.ts`](../infra/lib/wallet-stack.ts), onde

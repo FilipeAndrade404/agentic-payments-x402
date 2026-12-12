@@ -111,6 +111,24 @@ repos:
         files: ^api/.*\.ts$
         pass_filenames: false
 
+      # frontend/ (TypeScript): same checks, its own lockfile (rode `npm ci` em frontend/ antes).
+      - id: prettier-frontend
+        name: prettier (frontend)
+        entry: frontend/node_modules/.bin/prettier --write --ignore-unknown
+        language: system
+        files: ^frontend/
+      - id: eslint-frontend
+        name: eslint (frontend)
+        entry: bash -c 'cd frontend && node_modules/.bin/eslint --fix "${@#frontend/}"' --
+        language: system
+        files: ^frontend/.*\.ts$
+      - id: tsc-frontend
+        name: tsc --noEmit (frontend)
+        entry: bash -c 'cd frontend && npm run --silent typecheck'
+        language: system
+        files: ^frontend/.*\.ts$
+        pass_filenames: false
+
       # agent/ (Python): Ruff format + lint (rode `uv sync` em agent/ antes).
       - id: ruff-format-agent
         name: ruff format (agent)

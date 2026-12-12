@@ -50,7 +50,8 @@ export function buildSellerStack(options: BuildOptions = {}): { app: App; stack:
   return { app, stack };
 }
 
-export const FRONTEND_ORIGIN = 'http://localhost:5173';
+export const LOCAL_CALLBACK = 'http://localhost:5173/';
+const FRONTEND_CODE = fileURLToPath(new URL('./fixtures/frontend', import.meta.url));
 export const MODEL_ID = 'anthropic.claude-haiku-4-5-20251001-v1:0';
 export const AGENT_RUNTIME_ARN =
   'arn:aws:bedrock-agentcore:us-east-1:123456789012:runtime/agentic_payments_x402_buyer-abc123';
@@ -86,7 +87,8 @@ export function buildBuyerStack(options: BuildOptions = {}): {
     projectName: PROJECT_NAME,
     codePath: API_CODE,
     ledger: wallet.ledger,
-    allowedOrigins: [FRONTEND_ORIGIN],
+    frontendPath: FRONTEND_CODE,
+    localCallbackUrls: [LOCAL_CALLBACK],
     agentRuntimeArn: AGENT_RUNTIME_ARN,
     ...env,
   });

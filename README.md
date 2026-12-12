@@ -33,6 +33,7 @@ seller/                     API x402 do seller (Hono + @x402/hono) na AWS Lambda
 wallet/                     carteira do buyer: valida o 402, reserva no teto e assina no KMS
 api/                        API do buyer: cria a tarefa com o teto (token de acesso do Cognito)
 agent/                      agente Strands (Python) para o AgentCore: decide o que comprar
+frontend/                   página do buyer: login (Cognito), pedido, Opções avançadas (teto) e resultado
 scripts/                    aplicar o ruleset, testar as regras do Semgrep
 AGENTS.md                   instruções para agentes de código (CLAUDE.md importa este arquivo)
 .env.example                exemplo de configuração com valores fictícios
@@ -50,6 +51,7 @@ Use o npm 11.10 ou mais novo (vem com o Node 24 atualizado): só ele respeita o
 (cd seller && npm ci && npm run check)   # format, lint, tipos, testes e build da Lambda
 (cd wallet && npm ci && npm run check)   # idem, para a Lambda de pagamento do buyer
 (cd api && npm ci && npm run check)      # idem, para a API do buyer
+(cd frontend && npm ci && npm run check) # idem, para a página do buyer
 (cd agent && uv sync && uv run ruff check . && uv run pytest)   # agente (Python)
 (cd infra && npm ci && npm run check)    # format, lint, tipos, testes, synth + cdk-nag
 uvx pre-commit install                   # hooks de pre-commit e commit-msg
@@ -71,6 +73,7 @@ pelo desafio).
 (cd seller && npm ci && npm run build)
 (cd wallet && npm ci && npm run build)
 (cd api && npm ci && npm run build)
+(cd frontend && npm ci && npm run build)
 (cd agent && uv run --locked python build.py)
 cd infra
 npx cdk deploy --all
@@ -89,5 +92,6 @@ npx cdk deploy --all
 - [x] PR 5 · API do buyer: Cognito por convite e tarefa com teto (token de acesso)
 - [x] PR 6 · Agente: Strands com ferramentas presas às rotas do seller
 - [x] PR 7 · Agente na AWS: AgentCore Runtime e execução da tarefa em segundo plano
-- [ ] Frontend com login e opções avançadas (teto), e CLI
+- [x] PR 8 · Frontend no CloudFront: login pelo Cognito, Opções avançadas (teto) e resultado
+- [ ] CLI com o mesmo login e o teto por parâmetro
 - [ ] Evidências, viabilidade econômica e README final

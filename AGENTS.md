@@ -21,6 +21,7 @@ seller/     API x402 do seller (Hono + @x402/hono) na AWS Lambda; dados fictíci
 wallet/     Lambda de pagamento do buyer: valida o 402, reserva no teto (DynamoDB) e assina no KMS
 api/        API do buyer (Hono): cria tarefas com o teto; toda rota exige token de acesso do Cognito
 agent/      agente Strands (Python 3.13, uv) para o AgentCore Runtime: decide o que comprar
+frontend/   página do buyer (TypeScript + Vite) no S3 + CloudFront; login pelo Cognito managed login
 .semgrep/   regras Semgrep do projeto, cada uma com fixture de teste
 .github/    workflows, Dependabot, ruleset, CODEOWNERS, template de PR
 docs/       pipeline.md: onde cada boa prática vive
@@ -32,6 +33,7 @@ docs/       pipeline.md: onde cada boa prática vive
 (cd seller && npm ci && npm run check)  # format, lint, tipos, testes (>= 80%), build da Lambda
 (cd wallet && npm ci && npm run check)  # idem
 (cd api && npm ci && npm run check)     # idem
+(cd frontend && npm ci && npm run check)  # idem
 (cd agent && uv sync --locked && uv run ruff format --check . && uv run ruff check . && uv run pytest)
 (cd infra && npm ci && npm run check)   # format, lint, tipos, testes (>= 80%), synth + cdk-nag
 uvx pre-commit run --all-files
@@ -66,6 +68,8 @@ PATH="$PATH" sh scripts/test-semgrep-rules.sh   # precisa do semgrep no PATH
   (como `nag.test.ts`) vale mais que um que só prova que passa.
 - Dependência nova: versão exata, lockfile commitado, sem scripts de instalação e publicada há pelo
   menos 7 dias (`.npmrc` de cada pacote; exige npm 11.10+ para valer).
+- Login: só pelo Cognito managed login (código + PKCE). O app nunca recebe senha e envia à API só o
+  token de acesso. Não habilite fluxos de senha no client (`ExplicitAuthFlows` = só refresh).
 - Teto: só `api/` cria a tarefa, e o teto é gravado nesse momento. Nenhuma role pode alterá-lo
   depois (a da API não tem `UpdateItem`; a da carteira só move valores entre saldo e reservas).
 - Agente: cada ferramenta é uma rota fixa do seller. O `taskId` vem do payload do backend e fica
