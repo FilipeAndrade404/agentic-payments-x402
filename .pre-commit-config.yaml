@@ -110,3 +110,15 @@ repos:
         language: system
         files: ^api/.*\.ts$
         pass_filenames: false
+
+      # agent/ (Python): Ruff format + lint (rode `uv sync` em agent/ antes).
+      - id: ruff-format-agent
+        name: ruff format (agent)
+        entry: bash -c 'cd agent && .venv/bin/ruff format "${@#agent/}"' --
+        language: system
+        files: ^agent/.*\.py$
+      - id: ruff-agent
+        name: ruff check (agent)
+        entry: bash -c 'cd agent && .venv/bin/ruff check --fix "${@#agent/}"' --
+        language: system
+        files: ^agent/.*\.py$

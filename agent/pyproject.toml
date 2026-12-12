@@ -1,0 +1,46 @@
+[project]
+name = "agentic-payments-x402-agent"
+version = "0.1.0"
+description = "Buyer agent (Strands on Bedrock AgentCore) that decides when to buy x402 data"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "bedrock-agentcore==1.30.0",
+    "boto3==1.44.19",
+    "strands-agents==1.69.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "pytest-cov==7.1.0",
+    "ruff==0.17.6",
+]
+
+[tool.uv]
+# Supply chain: only versions published at least 7 days ago, like min-release-age in npm.
+exclude-newer = "7 days"
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+# Errors, imports, bugbear, security (bandit), simplifications, pyupgrade, naming, annotations.
+select = ["E", "F", "W", "I", "B", "S", "SIM", "UP", "N", "ANN", "RUF", "PT", "C4"]
+
+[tool.ruff.lint.isort]
+# Fixed list, so the import order never depends on where Ruff is started from.
+known-first-party = ["app", "build", "prompt", "shopping_tools", "task", "wallet_client", "tests"]
+
+[tool.ruff.lint.per-file-ignores]
+# assert is how pytest checks; tests may use fake values that look like credentials.
+"tests/**" = ["S101", "S105", "S106", "ANN"]
+
+[tool.pytest.ini_options]
+addopts = "--cov=. --cov-report=term-missing --cov-fail-under=80"
+testpaths = ["tests"]
+
+[tool.coverage.run]
+# app.py wires AWS clients and the AgentCore server; build.py packages the zip.
+omit = ["tests/*", "app.py", "build.py"]

@@ -27,7 +27,7 @@ juntos.
 
 | Check               | Ferramenta                                                                            | Bloqueia?             |
 | ------------------- | ------------------------------------------------------------------------------------- | --------------------- |
-| `quality`           | Prettier · ESLint (`strictTypeChecked`) · `tsc --noEmit` · Vitest com cobertura ≥ 80%, em `infra/`, `seller/`, `wallet/` e `api/` | Sim |
+| `quality`           | Prettier · ESLint (`strictTypeChecked`) · `tsc --noEmit` · Vitest com cobertura ≥ 80%, em `infra/`, `seller/`, `wallet/` e `api/`; Ruff (lint + format) e pytest com cobertura ≥ 80% em `agent/` | Sim |
 | `infra`             | build do seller, da carteira e da API + `cdk synth` com cdk-nag `AwsSolutionsChecks`                        | Sim                   |
 | `semgrep`           | `p/default` + regras de `.semgrep/` + teste das regras próprias                       | Só severidade `ERROR` |
 | `secrets`           | gitleaks no histórico                                                                 | Sim                   |
@@ -69,10 +69,13 @@ Toda exceção passa por review; `CODEOWNERS` exige dono para `.github/`, `.semg
 
 ## Supply chain
 
-- Lockfile commitado, `npm ci --ignore-scripts` na CI.
+- Lockfile commitado, `npm ci --ignore-scripts` e `uv sync --locked` na CI.
 - `.npmrc` de [`infra/`](../infra/.npmrc), [`seller/`](../seller/.npmrc) e [`wallet/`](../wallet/.npmrc) e [`api/`](../api/.npmrc): versões exatas, sem scripts
   de instalação e `min-release-age=7` para não resolver versões publicadas há menos de 7 dias (igual ao
   cooldown do Dependabot). Só o npm 11.10+ respeita essa opção: use-o ao instalar ou atualizar.
+- Python ([`agent/pyproject.toml`](../agent/pyproject.toml)): versões exatas, `uv.lock` com hashes e
+  `exclude-newer = "7 days"`, o equivalente ao `min-release-age`. O pacote do AgentCore instala só wheels
+  e exige os hashes do lock (`build.py`).
 - Dependabot: CDK + cdk-nag num grupo só, minor/patch agrupados por semana, cooldown de 7 dias
   (14 para major). Security updates não esperam.
 - Actions fixadas por SHA (com a tag em comentário, que o Dependabot atualiza), imagem do Semgrep fixada

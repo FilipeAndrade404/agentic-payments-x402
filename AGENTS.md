@@ -20,6 +20,7 @@ infra/      CDK em TypeScript (+ cdk-nag): carteira KMS do buyer, role de pagame
 seller/     API x402 do seller (Hono + @x402/hono) na AWS Lambda; dados fictícios em src/catalog.ts
 wallet/     Lambda de pagamento do buyer: valida o 402, reserva no teto (DynamoDB) e assina no KMS
 api/        API do buyer (Hono): cria tarefas com o teto; toda rota exige token de acesso do Cognito
+agent/      agente Strands (Python 3.13, uv) para o AgentCore Runtime: decide o que comprar
 .semgrep/   regras Semgrep do projeto, cada uma com fixture de teste
 .github/    workflows, Dependabot, ruleset, CODEOWNERS, template de PR
 docs/       pipeline.md: onde cada boa prática vive
@@ -31,6 +32,7 @@ docs/       pipeline.md: onde cada boa prática vive
 (cd seller && npm ci && npm run check)  # format, lint, tipos, testes (>= 80%), build da Lambda
 (cd wallet && npm ci && npm run check)  # idem
 (cd api && npm ci && npm run check)     # idem
+(cd agent && uv sync --locked && uv run ruff format --check . && uv run ruff check . && uv run pytest)
 (cd infra && npm ci && npm run check)   # format, lint, tipos, testes (>= 80%), synth + cdk-nag
 uvx pre-commit run --all-files
 uvx semgrep scan --metrics=off --config p/default --config .semgrep/ --error
@@ -66,6 +68,9 @@ PATH="$PATH" sh scripts/test-semgrep-rules.sh   # precisa do semgrep no PATH
   menos 7 dias (`.npmrc` de cada pacote; exige npm 11.10+ para valer).
 - Teto: só `api/` cria a tarefa, e o teto é gravado nesse momento. Nenhuma role pode alterá-lo
   depois (a da API não tem `UpdateItem`; a da carteira só move valores entre saldo e reservas).
+- Agente: cada ferramenta é uma rota fixa do seller. O `taskId` vem do payload do backend e fica
+  preso no `WalletClient`; nenhuma ferramenta recebe tarefa, caminho, preço, teto ou destinatário do
+  modelo (`agent/tests/test_shopping_tools.py` verifica os schemas).
 - Pagamento do buyer: só `wallet/` assina. A ordem é fixa: ler o 402, validar contra a config,
   reservar no teto e só então assinar (`wallet/src/pay.ts`). Não crie outro caminho até o KMS.
 - Rotas pagas do seller: preço, descrição, cobertura e atualização vivem só em
