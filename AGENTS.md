@@ -22,6 +22,7 @@ wallet/     Lambda de pagamento do buyer: valida o 402, reserva no teto (DynamoD
 api/        API do buyer (Hono): cria tarefas com o teto; toda rota exige token de acesso do Cognito
 agent/      agente Strands (Python 3.13, uv) para o AgentCore Runtime: decide o que comprar
 frontend/   página do buyer (TypeScript + Vite) no S3 + CloudFront; login pelo Cognito managed login
+cli/        CLI do buyer (Node): mesmo login (callback em localhost:8787), teto por --teto
 .semgrep/   regras Semgrep do projeto, cada uma com fixture de teste
 .github/    workflows, Dependabot, ruleset, CODEOWNERS, template de PR
 docs/       pipeline.md: onde cada boa prática vive
@@ -34,6 +35,7 @@ docs/       pipeline.md: onde cada boa prática vive
 (cd wallet && npm ci && npm run check)  # idem
 (cd api && npm ci && npm run check)     # idem
 (cd frontend && npm ci && npm run check)  # idem
+(cd cli && npm ci && npm run check)       # idem
 (cd agent && uv sync --locked && uv run ruff format --check . && uv run ruff check . && uv run pytest)
 (cd infra && npm ci && npm run check)   # format, lint, tipos, testes (>= 80%), synth + cdk-nag
 uvx pre-commit run --all-files

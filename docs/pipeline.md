@@ -27,7 +27,7 @@ juntos.
 
 | Check               | Ferramenta                                                                            | Bloqueia?             |
 | ------------------- | ------------------------------------------------------------------------------------- | --------------------- |
-| `quality`           | Prettier · ESLint (`strictTypeChecked`) · `tsc --noEmit` · Vitest com cobertura ≥ 80%, em `infra/`, `seller/`, `wallet/`, `api/` e `frontend/`; Ruff (lint + format) e pytest com cobertura ≥ 80% em `agent/` | Sim |
+| `quality`           | Prettier · ESLint (`strictTypeChecked`) · `tsc --noEmit` · Vitest com cobertura ≥ 80%, em `infra/`, `seller/`, `wallet/`, `api/`, `frontend/` e `cli/`; Ruff (lint + format) e pytest com cobertura ≥ 80% em `agent/` | Sim |
 | `infra`             | build do seller, da carteira, da API, do frontend e do agente + `cdk synth` com cdk-nag `AwsSolutionsChecks`                        | Sim                   |
 | `semgrep`           | `p/default` + regras de `.semgrep/` + teste das regras próprias                       | Só severidade `ERROR` |
 | `secrets`           | gitleaks no histórico                                                                 | Sim                   |

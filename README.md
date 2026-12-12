@@ -34,6 +34,7 @@ wallet/                     carteira do buyer: valida o 402, reserva no teto e a
 api/                        API do buyer: cria a tarefa com o teto (token de acesso do Cognito)
 agent/                      agente Strands (Python) para o AgentCore: decide o que comprar
 frontend/                   página do buyer: login (Cognito), pedido, Opções avançadas (teto) e resultado
+cli/                        CLI do buyer: mesmo login, teto por --teto, teste de acesso sem token
 scripts/                    aplicar o ruleset, testar as regras do Semgrep
 AGENTS.md                   instruções para agentes de código (CLAUDE.md importa este arquivo)
 .env.example                exemplo de configuração com valores fictícios
@@ -52,6 +53,7 @@ Use o npm 11.10 ou mais novo (vem com o Node 24 atualizado): só ele respeita o
 (cd wallet && npm ci && npm run check)   # idem, para a Lambda de pagamento do buyer
 (cd api && npm ci && npm run check)      # idem, para a API do buyer
 (cd frontend && npm ci && npm run check) # idem, para a página do buyer
+(cd cli && npm ci && npm run check)      # idem, para a CLI
 (cd agent && uv sync && uv run ruff check . && uv run pytest)   # agente (Python)
 (cd infra && npm ci && npm run check)    # format, lint, tipos, testes, synth + cdk-nag
 uvx pre-commit install                   # hooks de pre-commit e commit-msg
@@ -93,5 +95,5 @@ npx cdk deploy --all
 - [x] PR 6 · Agente: Strands com ferramentas presas às rotas do seller
 - [x] PR 7 · Agente na AWS: AgentCore Runtime e execução da tarefa em segundo plano
 - [x] PR 8 · Frontend no CloudFront: login pelo Cognito, Opções avançadas (teto) e resultado
-- [ ] CLI com o mesmo login e o teto por parâmetro
+- [x] PR 9 · CLI com o mesmo login, o teto por `--teto` e o teste de acesso sem token
 - [ ] Evidências, viabilidade econômica e README final
