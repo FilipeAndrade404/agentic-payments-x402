@@ -2,6 +2,7 @@
 import { fileURLToPath } from 'node:url';
 import { App, Validations } from 'aws-cdk-lib';
 import { AwsSolutionsChecks } from 'cdk-nag';
+import { AgentStack } from '../lib/agent-stack.js';
 import { BuyerStack } from '../lib/buyer-stack.js';
 import { SellerStack } from '../lib/seller-stack.js';
 import { WalletStack } from '../lib/wallet-stack.js';
@@ -51,12 +52,23 @@ const wallet = new WalletStack(app, `${projectName}-wallet`, {
   env,
 });
 
+const agent = new AgentStack(app, `${projectName}-agent`, {
+  projectName,
+  // Built by `uv run python build.py` in agent/.
+  codePath: fileURLToPath(new URL('../../agent/dist/agent.zip', import.meta.url)),
+  modelId: requiredContext('bedrockModelId'),
+  inferenceRegions: requiredList('bedrockInferenceRegions'),
+  walletFunction: wallet.paymentFunction,
+  env,
+});
+
 new BuyerStack(app, `${projectName}-buyer`, {
   projectName,
   // Built by `npm run build` in api/.
   codePath: fileURLToPath(new URL('../../api/dist', import.meta.url)),
   ledger: wallet.ledger,
   allowedOrigins: requiredList('frontendOrigins'),
+  agentRuntimeArn: agent.runtime.attrAgentRuntimeArn,
   env,
 });
 

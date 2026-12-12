@@ -23,6 +23,16 @@ import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as logs from 'aws-cdk-lib/aws-logs';
 import type { Construct } from 'constructs';
 
+/** Task attributes that only the API (at creation) and the wallet (amounts) may write. */
+export const PROTECTED_TASK_ATTRIBUTES = [
+  'ceiling',
+  'available',
+  'reserved',
+  'confirmed',
+  'owner',
+  'question',
+];
+
 export interface BuyerStackProps extends StackProps {
   /** Prefix for names, so resources never collide in a shared account. */
   readonly projectName: string;
@@ -32,6 +42,8 @@ export interface BuyerStackProps extends StackProps {
   readonly ledger: dynamodb.Table;
   /** Browser origins allowed to call the API (the frontend). */
   readonly allowedOrigins: string[];
+  /** ARN of the buyer agent on AgentCore, which the runner calls for each task. */
+  readonly agentRuntimeArn: string;
 }
 
 /**
@@ -46,6 +58,7 @@ export class BuyerStack extends Stack {
   public readonly client: cognito.UserPoolClient;
   public readonly api: HttpApi;
   public readonly role: iam.Role;
+  public readonly runnerRole: iam.Role;
 
   constructor(scope: Construct, id: string, props: BuyerStackProps) {
     super(scope, id, props);
@@ -109,12 +122,72 @@ export class BuyerStack extends Stack {
     });
 
     this.role = new iam.Role(this, 'BuyerApiRole', {
-      description: 'Buyer API Lambda: creates and reads tasks in the budget ledger',
+      description: 'Buyer API Lambda: creates and reads tasks, then starts the runner',
       assumedBy: new iam.ServicePrincipal('lambda.amazonaws.com'),
     });
     // PutItem creates a task (and its ceiling) once; GetItem shows it to its owner.
     props.ledger.grant(this.role, 'dynamodb:GetItem', 'dynamodb:PutItem');
     functionLogs.grantWrite(this.role);
+
+    // The runner calls the agent for one task in the background and writes its answer. It may move
+    // the task's status and answer, never its ceiling or balances: the IAM condition below rejects
+    // any update that names one of those attributes, whatever the code sends.
+    const runnerLogs = new logs.LogGroup(this, 'TaskRunnerLogs', {
+      retention: logs.RetentionDays.ONE_MONTH,
+      removalPolicy: RemovalPolicy.DESTROY,
+    });
+    this.runnerRole = new iam.Role(this, 'TaskRunnerRole', {
+      description: 'Task runner: starts the buyer agent and stores its answer',
+      assumedBy: new iam.ServicePrincipal('lambda.amazonaws.com'),
+    });
+    this.runnerRole.addToPolicy(
+      new iam.PolicyStatement({
+        sid: 'UpdateTaskStatusOnly',
+        actions: ['dynamodb:UpdateItem'],
+        resources: [props.ledger.tableArn],
+        conditions: {
+          'ForAllValues:StringNotEquals': {
+            'dynamodb:Attributes': PROTECTED_TASK_ATTRIBUTES,
+          },
+        },
+      }),
+    );
+    this.runnerRole.addToPolicy(
+      new iam.PolicyStatement({
+        sid: 'InvokeBuyerAgent',
+        actions: ['bedrock-agentcore:InvokeAgentRuntime'],
+        resources: [props.agentRuntimeArn, `${props.agentRuntimeArn}/runtime-endpoint/DEFAULT`],
+      }),
+    );
+    runnerLogs.grantWrite(this.runnerRole);
+
+    const runner = new lambda.Function(this, 'TaskRunnerFunction', {
+      description: 'Runs the buyer agent for one task (invoked asynchronously by the buyer API)',
+      runtime: lambda.Runtime.NODEJS_26_X,
+      architecture: lambda.Architecture.ARM_64,
+      handler: 'runner-lambda.handler',
+      code: lambda.Code.fromAsset(props.codePath),
+      role: this.runnerRole,
+      logGroup: runnerLogs,
+      memorySize: 256,
+      timeout: Duration.minutes(5),
+      // A retried event could start a second run; the conditional start also guards against it.
+      retryAttempts: 0,
+      maxEventAge: Duration.minutes(10),
+      environment: {
+        LEDGER_TABLE: props.ledger.tableName,
+        AGENT_RUNTIME_ARN: props.agentRuntimeArn,
+      },
+    });
+    // Only the API (after the access-token check) can start a run. The unqualified ARN only:
+    // `grantInvoke` would also allow every version (`:*`), which this function does not use.
+    this.role.addToPolicy(
+      new iam.PolicyStatement({
+        sid: 'StartTaskRunner',
+        actions: ['lambda:InvokeFunction'],
+        resources: [runner.functionArn],
+      }),
+    );
 
     const handler = new lambda.Function(this, 'BuyerApiFunction', {
       description: 'Buyer API: creates tasks with their ceiling (Cognito access token required)',
@@ -129,6 +202,7 @@ export class BuyerStack extends Stack {
       environment: {
         LEDGER_TABLE: props.ledger.tableName,
         COGNITO_CLIENT_ID: this.client.userPoolClientId,
+        RUNNER_FUNCTION_NAME: runner.functionName,
       },
     });
 

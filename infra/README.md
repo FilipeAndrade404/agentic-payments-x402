@@ -31,3 +31,10 @@ with a `reason`.
   Lambda runs. The API role can create and read tasks in the ledger (`PutItem`, `GetItem`), never
   update them, so a ceiling cannot change after the task exists. Browser origins come from the
   `frontendOrigins` context. Synth needs `api/dist`: run `npm run build` in `api/`.
+- `agentic-payments-x402-agent`: the buyer agent on Bedrock AgentCore Runtime (Python 3.13 code,
+  from `agent/dist/agent.zip`, built by `uv run python build.py` in `agent/`). Its role can call
+  Claude Haiku 4.5 through the US inference profile and invoke the wallet Lambda; no KMS, no ledger.
+  The model and Regions come from the `bedrockModelId` and `bedrockInferenceRegions` context.
+- The buyer stack also has the task runner: the API invokes it asynchronously after creating a task
+  (no retries), and it calls the agent and writes the answer. Its `UpdateItem` carries an IAM
+  condition that rejects any update naming `ceiling`, the balances, `owner` or `question`.

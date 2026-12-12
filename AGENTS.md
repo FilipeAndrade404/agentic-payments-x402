@@ -16,7 +16,7 @@ Agente de pagamentos com **x402** na AWS. Dois lados da compra:
 ## Estrutura
 
 ```
-infra/      CDK em TypeScript (+ cdk-nag): carteira KMS do buyer, role de pagamento e seller
+infra/      CDK em TypeScript (+ cdk-nag): seller, carteira (KMS), agente (AgentCore) e buyer (Cognito)
 seller/     API x402 do seller (Hono + @x402/hono) na AWS Lambda; dados fictícios em src/catalog.ts
 wallet/     Lambda de pagamento do buyer: valida o 402, reserva no teto (DynamoDB) e assina no KMS
 api/        API do buyer (Hono): cria tarefas com o teto; toda rota exige token de acesso do Cognito

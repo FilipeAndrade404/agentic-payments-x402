@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { App, Validations } from 'aws-cdk-lib';
 import { AwsSolutionsChecks } from 'cdk-nag';
+import { AgentStack } from '../lib/agent-stack.js';
 import { BuyerStack } from '../lib/buyer-stack.js';
 import { SellerStack } from '../lib/seller-stack.js';
 import { WalletStack } from '../lib/wallet-stack.js';
@@ -8,6 +9,7 @@ import { WalletStack } from '../lib/wallet-stack.js';
 export const PROJECT_NAME = 'agentic-payments-x402';
 export const FACILITATOR_URL = 'https://x402.org/facilitator';
 const SELLER_CODE = fileURLToPath(new URL('./fixtures/seller-lambda', import.meta.url));
+const AGENT_CODE = fileURLToPath(new URL('./fixtures/agent', import.meta.url));
 const API_CODE = fileURLToPath(new URL('./fixtures/api-lambda', import.meta.url));
 const WALLET_CODE = fileURLToPath(new URL('./fixtures/wallet-lambda', import.meta.url));
 export const SELLER_KEY_ARN =
@@ -49,6 +51,28 @@ export function buildSellerStack(options: BuildOptions = {}): { app: App; stack:
 }
 
 export const FRONTEND_ORIGIN = 'http://localhost:5173';
+export const MODEL_ID = 'anthropic.claude-haiku-4-5-20251001-v1:0';
+export const AGENT_RUNTIME_ARN =
+  'arn:aws:bedrock-agentcore:us-east-1:123456789012:runtime/agentic_payments_x402_buyer-abc123';
+
+/** The agent stack with the real wallet stack next to it, as `bin/app.ts` wires them. */
+export function buildAgentStack(options: BuildOptions = {}): {
+  app: App;
+  stack: AgentStack;
+  wallet: WalletStack;
+} {
+  const { app, stack: wallet } = buildStack(options);
+  const env = options.envAgnostic ? {} : { env: { account: '123456789012', region: 'us-east-1' } };
+  const stack = new AgentStack(app, 'TestAgentStack', {
+    projectName: PROJECT_NAME,
+    codePath: AGENT_CODE,
+    modelId: MODEL_ID,
+    inferenceRegions: ['us-east-1', 'us-east-2', 'us-west-2'],
+    walletFunction: wallet.paymentFunction,
+    ...env,
+  });
+  return { app, stack, wallet };
+}
 
 /** The buyer stack with the real wallet stack next to it, as `bin/app.ts` wires them. */
 export function buildBuyerStack(options: BuildOptions = {}): {
@@ -63,6 +87,7 @@ export function buildBuyerStack(options: BuildOptions = {}): {
     codePath: API_CODE,
     ledger: wallet.ledger,
     allowedOrigins: [FRONTEND_ORIGIN],
+    agentRuntimeArn: AGENT_RUNTIME_ARN,
     ...env,
   });
   return { app, stack, wallet };

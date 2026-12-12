@@ -71,6 +71,7 @@ pelo desafio).
 (cd seller && npm ci && npm run build)
 (cd wallet && npm ci && npm run build)
 (cd api && npm ci && npm run build)
+(cd agent && uv run --locked python build.py)
 cd infra
 npx cdk deploy --all
 ```
@@ -85,5 +86,8 @@ npx cdk deploy --all
 - [x] PR 2 · Seller: três rotas x402 (cupons, cupom aplicável, frete) com dados fictícios
 - [x] PR 3 · Carteira: validação do 402, teto com reservas e assinatura EIP-3009 no KMS (código)
 - [x] PR 4 · Carteira na AWS: tabela do teto e Lambda de pagamento com a role que assina
-- [ ] Agente: Strands no AgentCore, Cognito por convite, frontend com opções avançadas
+- [x] PR 5 · API do buyer: Cognito por convite e tarefa com teto (token de acesso)
+- [x] PR 6 · Agente: Strands com ferramentas presas às rotas do seller
+- [x] PR 7 · Agente na AWS: AgentCore Runtime e execução da tarefa em segundo plano
+- [ ] Frontend com login e opções avançadas (teto), e CLI
 - [ ] Evidências, viabilidade econômica e README final

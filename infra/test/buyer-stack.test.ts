@@ -1,6 +1,6 @@
 import { Match, Template } from 'aws-cdk-lib/assertions';
 import { describe, expect, it } from 'vitest';
-import { FRONTEND_ORIGIN, buildBuyerStack } from './helpers.js';
+import { AGENT_RUNTIME_ARN, FRONTEND_ORIGIN, buildBuyerStack } from './helpers.js';
 
 describe('BuyerStack', () => {
   const template = Template.fromStack(buildBuyerStack().stack);
@@ -56,22 +56,71 @@ describe('BuyerStack', () => {
     }
   });
 
-  it('lets the API create and read tasks, but never change a ceiling afterwards', () => {
-    template.hasResourceProperties('AWS::IAM::Policy', {
-      Roles: [{ Ref: Match.stringLikeRegexp('^BuyerApiRole') }],
-      PolicyDocument: {
-        Statement: [
-          {
-            Effect: 'Allow',
-            Action: ['dynamodb:GetItem', 'dynamodb:PutItem'],
-            Resource: [{ 'Fn::ImportValue': Match.stringLikeRegexp('BudgetLedger') }],
-          },
-          Match.objectLike({ Action: ['logs:CreateLogStream', 'logs:PutLogEvents'] }),
-        ],
+  function policyOf(rolePrefix: string) {
+    const policies = Object.values(template.findResources('AWS::IAM::Policy')) as {
+      Properties: {
+        Roles: { Ref: string }[];
+        PolicyDocument: { Statement: Record<string, unknown>[] };
+      };
+    }[];
+    const policy = policies.find((p) =>
+      p.Properties.Roles.some((role) => role.Ref.startsWith(rolePrefix)),
+    );
+    if (!policy) throw new Error(`no policy for ${rolePrefix}`);
+    return policy.Properties.PolicyDocument.Statement;
+  }
+
+  it('lets the API create and read tasks and start the runner, but never change a ceiling', () => {
+    const statements = policyOf('BuyerApiRole');
+    expect(statements.map((statement) => statement.Action)).toEqual([
+      ['dynamodb:GetItem', 'dynamodb:PutItem'],
+      ['logs:CreateLogStream', 'logs:PutLogEvents'],
+      'lambda:InvokeFunction',
+    ]);
+    expect(statements[2]).toMatchObject({
+      Sid: 'StartTaskRunner',
+      Resource: { 'Fn::GetAtt': [expect.stringMatching(/^TaskRunnerFunction/), 'Arn'] },
+    });
+    expect(JSON.stringify(statements)).not.toMatch(/UpdateItem|kms:|bedrock/);
+  });
+
+  it('lets the runner update a task only without touching ceiling, balances, owner or question', () => {
+    const statements = policyOf('TaskRunnerRole');
+    expect(statements[0]).toMatchObject({
+      Sid: 'UpdateTaskStatusOnly',
+      Action: 'dynamodb:UpdateItem',
+      Condition: {
+        'ForAllValues:StringNotEquals': {
+          'dynamodb:Attributes': [
+            'ceiling',
+            'available',
+            'reserved',
+            'confirmed',
+            'owner',
+            'question',
+          ],
+        },
       },
     });
-    const policies = JSON.stringify(template.findResources('AWS::IAM::Policy'));
-    expect(policies).not.toMatch(/dynamodb:UpdateItem|kms:|lambda:InvokeFunction/);
+    expect(JSON.stringify(statements[0]?.Resource)).toMatch(/BudgetLedger/);
+    expect(statements[1]).toMatchObject({
+      Sid: 'InvokeBuyerAgent',
+      Action: 'bedrock-agentcore:InvokeAgentRuntime',
+      Resource: [AGENT_RUNTIME_ARN, `${AGENT_RUNTIME_ARN}/runtime-endpoint/DEFAULT`],
+    });
+    expect(JSON.stringify(statements)).not.toMatch(/PutItem|DeleteItem|kms:|lambda:InvokeFunction/);
+  });
+
+  it('runs the agent once per event: no async retries, events expire', () => {
+    template.hasResourceProperties('AWS::Lambda::EventInvokeConfig', {
+      MaximumRetryAttempts: 0,
+      MaximumEventAgeInSeconds: 600,
+    });
+    template.hasResourceProperties('AWS::Lambda::Function', {
+      Handler: 'runner-lambda.handler',
+      Timeout: 300,
+      Environment: { Variables: Match.objectLike({ AGENT_RUNTIME_ARN }) },
+    });
   });
 
   it('passes the ledger table and the client id to the Lambda, and no secret', () => {
@@ -82,6 +131,7 @@ describe('BuyerStack', () => {
         Variables: {
           LEDGER_TABLE: { 'Fn::ImportValue': Match.stringLikeRegexp('BudgetLedger') },
           COGNITO_CLIENT_ID: { Ref: Match.stringLikeRegexp('^BuyerUserPoolWebClient') },
+          RUNNER_FUNCTION_NAME: { Ref: Match.stringLikeRegexp('^TaskRunnerFunction') },
         },
       },
     });
