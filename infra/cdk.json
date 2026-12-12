@@ -104,6 +104,7 @@
     "@aws-cdk/custom-resources:logApiResponseDataPropertyTrueDefault": false,
     "@aws-cdk/customresources:installLatestAwsSdkDefault": false,
     "@aws-cdk/s3-notifications:addS3TrustKeyPolicyForSnsSubscriptions": true,
-    "projectName": "agentic-payments-x402"
+    "projectName": "agentic-payments-x402",
+    "x402FacilitatorUrl": "https://x402.org/facilitator"
   }
 }

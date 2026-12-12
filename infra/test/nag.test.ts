@@ -1,13 +1,15 @@
 import * as iam from 'aws-cdk-lib/aws-iam';
 import { describe, expect, it } from 'vitest';
-import { buildStack, withNag } from './helpers.js';
+import { buildSellerStack, buildStack, withNag } from './helpers.js';
 
 describe('cdk-nag AwsSolutions', () => {
   it.each([
-    ['a concrete account/region', false],
-    ['an environment-agnostic stack', true],
-  ])('synthesizes with no unacknowledged findings for %s', (_label, envAgnostic) => {
-    const { app } = buildStack({ envAgnostic });
+    ['wallet, concrete account/region', () => buildStack()],
+    ['wallet, environment-agnostic', () => buildStack({ envAgnostic: true })],
+    ['seller, concrete account/region', () => buildSellerStack()],
+    ['seller, environment-agnostic', () => buildSellerStack({ envAgnostic: true })],
+  ])('synthesizes with no unacknowledged findings: %s', (_label, build) => {
+    const { app } = build();
     expect(() => withNag(app).synth()).not.toThrow();
   });
 
@@ -17,6 +19,12 @@ describe('cdk-nag AwsSolutions', () => {
     stack.paymentRole.addToPolicy(
       new iam.PolicyStatement({ actions: ['s3:GetObject'], resources: ['*'] }),
     );
+    expect(() => withNag(app).synth()).toThrow(/AwsSolutions-IAM5/);
+  });
+
+  it('blocks the seller role from gaining a wildcard too', () => {
+    const { app, stack } = buildSellerStack();
+    stack.role.addToPolicy(new iam.PolicyStatement({ actions: ['kms:Sign'], resources: ['*'] }));
     expect(() => withNag(app).synth()).toThrow(/AwsSolutions-IAM5/);
   });
 });

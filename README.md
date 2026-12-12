@@ -28,7 +28,8 @@ escrito por pessoas ou por agentes. Veja [`docs/pipeline.md`](docs/pipeline.md).
   pull_request_template.md
 .semgrep/                   regras Semgrep do projeto (IAM e chave da carteira) + fixtures
 .pre-commit-config.yaml     camada local
-infra/                      CDK em TypeScript (+ cdk-nag): carteira KMS do buyer e role de pagamento
+infra/                      CDK em TypeScript (+ cdk-nag): carteira KMS do buyer, role de pagamento e seller
+seller/                     API x402 do seller (Hono + @x402/hono) na AWS Lambda
 scripts/                    aplicar o ruleset, testar as regras do Semgrep
 AGENTS.md                   instruções para agentes de código (CLAUDE.md importa este arquivo)
 .env.example                exemplo de configuração com valores fictícios
@@ -39,12 +40,13 @@ docs/pipeline.md
 
 Requisitos: Node 24 (`.nvmrc`) e [uv](https://docs.astral.sh/uv/) para o pre-commit e o Semgrep.
 
-```bash
-cd infra && npm ci && cd ..
-uvx pre-commit install            # hooks de pre-commit e commit-msg
+Use o npm 11.10 ou mais novo (vem com o Node 24 atualizado): só ele respeita o
+`min-release-age=7` dos `.npmrc`.
 
-cd infra
-npm run check                     # o mesmo que a CI roda: format, lint, tipos, testes, synth + cdk-nag
+```bash
+(cd seller && npm ci && npm run check)   # format, lint, tipos, testes e build da Lambda
+(cd infra && npm ci && npm run check)    # format, lint, tipos, testes, synth + cdk-nag
+uvx pre-commit install                   # hooks de pre-commit e commit-msg
 ```
 
 Semgrep localmente:
@@ -60,17 +62,18 @@ Manual, pelo terminal, com um perfil da AWS configurado. **Não existe deploy po
 pelo desafio).
 
 ```bash
+(cd seller && npm ci && npm run build)
 cd infra
-npx cdk deploy
+npx cdk deploy --all
 ```
 
-> A carteira é uma chave KMS assimétrica: custa cerca de US$ 1 por mês enquanto existir.
-> `npx cdk destroy` agenda a exclusão da chave (janela de 7 dias).
+> Cada carteira (buyer e seller) é uma chave KMS assimétrica: cerca de US$ 1 por mês cada,
+> enquanto existir. `npx cdk destroy --all` agenda a exclusão das chaves (janela de 7 dias).
 
 ## Plano
 
 - [x] PR 1 · Pipeline: portões de qualidade, carteira KMS e role de pagamento
-- [ ] Seller: três rotas x402 (cupons, cupom aplicável, frete) com dados fictícios
+- [x] PR 2 · Seller: três rotas x402 (cupons, cupom aplicável, frete) com dados fictícios
 - [ ] Buyer: pagamento x402 assinado no KMS, teto por tarefa e reservas no DynamoDB
 - [ ] Agente: Strands no AgentCore, Cognito por convite, frontend com opções avançadas
 - [ ] Evidências, viabilidade econômica e README final

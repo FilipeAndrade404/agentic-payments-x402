@@ -18,9 +18,6 @@ jobs:
     name: quality
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: infra
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -29,12 +26,26 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: infra/package-lock.json
-      - run: npm ci --ignore-scripts
-      - run: npm run format:check
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm test
+          cache-dependency-path: |
+            infra/package-lock.json
+            seller/package-lock.json
+      # One package at a time, so the log says which package failed.
+      - name: infra
+        working-directory: infra
+        run: |
+          npm ci --ignore-scripts
+          npm run format:check
+          npm run lint
+          npm run typecheck
+          npm test
+      - name: seller
+        working-directory: seller
+        run: |
+          npm ci --ignore-scripts
+          npm run format:check
+          npm run lint
+          npm run typecheck
+          npm test
 
   infra:
     name: infra
@@ -51,7 +62,15 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: infra/package-lock.json
+          cache-dependency-path: |
+            infra/package-lock.json
+            seller/package-lock.json
+      # The seller stack bundles seller/dist, so synth needs the build (build only, never deploy).
+      - name: Build seller
+        working-directory: seller
+        run: |
+          npm ci --ignore-scripts
+          npm run build
       - run: npm ci --ignore-scripts
       # cdk-nag (AwsSolutions) runs as a validation plugin: unacknowledged findings fail here.
       - run: npm run synth

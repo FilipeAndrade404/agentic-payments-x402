@@ -37,6 +37,39 @@ updates:
         dependency-type: production
         update-types: [minor, patch]
 
+  - package-ecosystem: npm
+    directory: /seller
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: America/Sao_Paulo
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: 'build(deps)'
+    labels: [dependencies]
+    # Majors que não podemos aceitar ainda. Revise quando o motivo deixar de valer.
+    ignore:
+      # typescript-eslint 8.x exige typescript <6.1 (TS 7 quebra o lint: ERESOLVE).
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+      # Tipos acompanham o runtime: Node 24 (.nvmrc). Suba junto com o Node.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+    groups:
+      # x402 packages are released together and must stay on the same version.
+      x402:
+        patterns: ['@x402/*']
+      dev-tooling:
+        dependency-type: development
+        update-types: [minor, patch]
+      runtime:
+        dependency-type: production
+        update-types: [minor, patch]
+
   - package-ecosystem: github-actions
     directory: /
     schedule:
