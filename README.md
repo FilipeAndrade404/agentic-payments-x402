@@ -30,6 +30,7 @@ escrito por pessoas ou por agentes. Veja [`docs/pipeline.md`](docs/pipeline.md).
 .pre-commit-config.yaml     camada local
 infra/                      CDK em TypeScript (+ cdk-nag): carteira KMS do buyer, role de pagamento e seller
 seller/                     API x402 do seller (Hono + @x402/hono) na AWS Lambda
+wallet/                     carteira do buyer: valida o 402, reserva no teto e assina no KMS
 scripts/                    aplicar o ruleset, testar as regras do Semgrep
 AGENTS.md                   instruções para agentes de código (CLAUDE.md importa este arquivo)
 .env.example                exemplo de configuração com valores fictícios
@@ -45,6 +46,7 @@ Use o npm 11.10 ou mais novo (vem com o Node 24 atualizado): só ele respeita o
 
 ```bash
 (cd seller && npm ci && npm run check)   # format, lint, tipos, testes e build da Lambda
+(cd wallet && npm ci && npm run check)   # idem, para a Lambda de pagamento do buyer
 (cd infra && npm ci && npm run check)    # format, lint, tipos, testes, synth + cdk-nag
 uvx pre-commit install                   # hooks de pre-commit e commit-msg
 ```
@@ -74,6 +76,7 @@ npx cdk deploy --all
 
 - [x] PR 1 · Pipeline: portões de qualidade, carteira KMS e role de pagamento
 - [x] PR 2 · Seller: três rotas x402 (cupons, cupom aplicável, frete) com dados fictícios
-- [ ] Buyer: pagamento x402 assinado no KMS, teto por tarefa e reservas no DynamoDB
+- [x] PR 3 · Carteira: validação do 402, teto com reservas e assinatura EIP-3009 no KMS (código)
+- [ ] Carteira na AWS: tabela do teto e Lambda de pagamento com a role que assina
 - [ ] Agente: Strands no AgentCore, Cognito por convite, frontend com opções avançadas
 - [ ] Evidências, viabilidade econômica e README final

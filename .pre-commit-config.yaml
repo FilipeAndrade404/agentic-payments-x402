@@ -74,3 +74,21 @@ repos:
         language: system
         files: ^seller/.*\.ts$
         pass_filenames: false
+
+      # wallet/ (TypeScript): same checks, its own lockfile (rode `npm ci` em wallet/ antes).
+      - id: prettier-wallet
+        name: prettier (wallet)
+        entry: wallet/node_modules/.bin/prettier --write --ignore-unknown
+        language: system
+        files: ^wallet/
+      - id: eslint-wallet
+        name: eslint (wallet)
+        entry: bash -c 'cd wallet && node_modules/.bin/eslint --fix "${@#wallet/}"' --
+        language: system
+        files: ^wallet/.*\.ts$
+      - id: tsc-wallet
+        name: tsc --noEmit (wallet)
+        entry: bash -c 'cd wallet && npm run --silent typecheck'
+        language: system
+        files: ^wallet/.*\.ts$
+        pass_filenames: false
