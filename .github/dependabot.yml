@@ -137,6 +137,29 @@ updates:
         dependency-type: production
         update-types: [minor, patch]
 
+  - package-ecosystem: uv
+    directory: /agent
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: America/Sao_Paulo
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: 'build(deps)'
+    labels: [dependencies]
+    groups:
+      # Strands and AgentCore move together with boto3/botocore.
+      agent-runtime:
+        dependency-type: production
+        update-types: [minor, patch]
+      dev-tooling:
+        dependency-type: development
+        update-types: [minor, patch]
+
   - package-ecosystem: github-actions
     directory: /
     schedule:

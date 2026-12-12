@@ -1,4 +1,5 @@
 # Camada 3C: análise semântica (fluxo de dados). Resultados no code scanning do GitHub.
+# python cobre o agente (agent/).
 name: codeql
 
 on:
@@ -22,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        language: [javascript-typescript, actions]
+        language: [javascript-typescript, python, actions]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

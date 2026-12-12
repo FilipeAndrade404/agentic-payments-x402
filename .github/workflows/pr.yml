@@ -66,6 +66,19 @@ jobs:
           npm run typecheck
           npm test
           npm run build
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.11.32'
+          enable-cache: true
+          cache-dependency-glob: agent/uv.lock
+      # Python agent: lockfile must match pyproject (--locked), Ruff (lint + format), pytest >= 80%.
+      - name: agent
+        working-directory: agent
+        run: |
+          uv sync --locked
+          uv run ruff format --check .
+          uv run ruff check .
+          uv run pytest
 
   infra:
     name: infra

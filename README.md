@@ -32,6 +32,7 @@ infra/                      CDK em TypeScript (+ cdk-nag): carteira KMS do buyer
 seller/                     API x402 do seller (Hono + @x402/hono) na AWS Lambda
 wallet/                     carteira do buyer: valida o 402, reserva no teto e assina no KMS
 api/                        API do buyer: cria a tarefa com o teto (token de acesso do Cognito)
+agent/                      agente Strands (Python) para o AgentCore: decide o que comprar
 scripts/                    aplicar o ruleset, testar as regras do Semgrep
 AGENTS.md                   instruções para agentes de código (CLAUDE.md importa este arquivo)
 .env.example                exemplo de configuração com valores fictícios
@@ -40,7 +41,7 @@ docs/pipeline.md
 
 ## Começando
 
-Requisitos: Node 24 (`.nvmrc`) e [uv](https://docs.astral.sh/uv/) para o pre-commit e o Semgrep.
+Requisitos: Node 24 (`.nvmrc`) e [uv](https://docs.astral.sh/uv/) para o agente, o pre-commit e o Semgrep.
 
 Use o npm 11.10 ou mais novo (vem com o Node 24 atualizado): só ele respeita o
 `min-release-age=7` dos `.npmrc`.
@@ -49,6 +50,7 @@ Use o npm 11.10 ou mais novo (vem com o Node 24 atualizado): só ele respeita o
 (cd seller && npm ci && npm run check)   # format, lint, tipos, testes e build da Lambda
 (cd wallet && npm ci && npm run check)   # idem, para a Lambda de pagamento do buyer
 (cd api && npm ci && npm run check)      # idem, para a API do buyer
+(cd agent && uv sync && uv run ruff check . && uv run pytest)   # agente (Python)
 (cd infra && npm ci && npm run check)    # format, lint, tipos, testes, synth + cdk-nag
 uvx pre-commit install                   # hooks de pre-commit e commit-msg
 ```
