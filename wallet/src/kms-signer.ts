@@ -1,4 +1,3 @@
-import { secp256k1 } from '@noble/curves/secp256k1';
 import type { ClientEvmSigner } from '@x402/evm';
 import {
   type Address,
@@ -18,6 +17,7 @@ import {
   TRANSFER_WITH_AUTHORIZATION_TYPES,
   USDC_ADDRESS,
 } from './config.js';
+import { parseDerSignature } from './der.js';
 import { PaymentBlocked } from './errors.js';
 
 /** The two KMS calls the wallet makes. Only the payment role may call `sign`. */
@@ -96,7 +96,7 @@ export function assertTransfer(
  * the recovery bit found by recovering the wallet's own address.
  */
 export async function toEvmSignature(der: Uint8Array, digest: Hex, address: Address): Promise<Hex> {
-  const { r, s } = secp256k1.Signature.fromDER(der).normalizeS();
+  const { r, s } = parseDerSignature(der);
   for (const yParity of [0, 1]) {
     const signature = serializeSignature({
       r: numberToHex(r, { size: 32 }),
