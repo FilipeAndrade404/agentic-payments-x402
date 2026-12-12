@@ -2,7 +2,13 @@ import { HttpMethod } from 'aws-cdk-lib/aws-apigatewayv2';
 import { HttpUrlIntegration } from 'aws-cdk-lib/aws-apigatewayv2-integrations';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import { describe, expect, it } from 'vitest';
-import { buildBuyerStack, buildSellerStack, buildStack, withNag } from './helpers.js';
+import {
+  buildAgentStack,
+  buildBuyerStack,
+  buildSellerStack,
+  buildStack,
+  withNag,
+} from './helpers.js';
 
 describe('cdk-nag AwsSolutions', () => {
   it.each([
@@ -12,6 +18,8 @@ describe('cdk-nag AwsSolutions', () => {
     ['seller, environment-agnostic', () => buildSellerStack({ envAgnostic: true })],
     ['buyer, concrete account/region', () => buildBuyerStack()],
     ['buyer, environment-agnostic', () => buildBuyerStack({ envAgnostic: true })],
+    ['agent, concrete account/region', () => buildAgentStack()],
+    ['agent, environment-agnostic', () => buildAgentStack({ envAgnostic: true })],
   ])('synthesizes with no unacknowledged findings: %s', (_label, build) => {
     const { app } = build();
     expect(() => withNag(app).synth()).not.toThrow();
@@ -40,5 +48,13 @@ describe('cdk-nag AwsSolutions', () => {
       integration: new HttpUrlIntegration('Open', 'https://example.com'),
     });
     expect(() => withNag(app).synth()).toThrow(/AwsSolutions-APIG4/);
+  });
+
+  it('blocks the agent role from gaining a wildcard (say, to read any secret)', () => {
+    const { app, stack } = buildAgentStack();
+    stack.role.addToPolicy(
+      new iam.PolicyStatement({ actions: ['secretsmanager:GetSecretValue'], resources: ['*'] }),
+    );
+    expect(() => withNag(app).synth()).toThrow(/AwsSolutions-IAM5/);
   });
 });

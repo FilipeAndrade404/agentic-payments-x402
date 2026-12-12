@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { ALICE, BOB, accessClaims, buildApp, env, postTask } from './helpers.js';
 
 describe('POST /tarefas', () => {
-  it('creates a task with the default 0.05 USDC ceiling for the token owner', async () => {
-    const { app, tasks } = buildApp();
+  it('creates a task with the default 0.05 USDC ceiling for the token owner, then starts the agent', async () => {
+    const { app, tasks, started } = buildApp();
     const res = await postTask(
       app,
       { pergunta: 'Qual loja tem o menor preço final do fone?' },
@@ -23,6 +23,9 @@ describe('POST /tarefas', () => {
       ceiling: 50000,
       available: 50000,
     });
+    expect(started).toEqual([
+      { id: body.id, question: 'Qual loja tem o menor preço final do fone?' },
+    ]);
   });
 
   it.each([
@@ -42,12 +45,13 @@ describe('POST /tarefas', () => {
     ['with an ID token', { ...accessClaims(), token_use: 'id' }],
     ['with a token from another client', { ...accessClaims(), client_id: 'other-client' }],
     ['with a token without a user', { ...accessClaims(), sub: '' }],
-  ])('answers 401 and creates no task %s', async (_label, claims) => {
-    const { app, tasks } = buildApp();
+  ])('answers 401, creates no task and starts no purchase %s', async (_label, claims) => {
+    const { app, tasks, started } = buildApp();
     const res = await postTask(app, { pergunta: 'Melhor oferta?' }, claims);
     expect(res.status).toBe(401);
     expect(await res.json()).toEqual({ erro: 'não autorizado' });
     expect(tasks.tasks.size).toBe(0);
+    expect(started).toEqual([]);
   });
 
   it.each([
@@ -68,11 +72,12 @@ describe('POST /tarefas', () => {
     ['unknown fields', { pergunta: 'Melhor oferta?', owner: 'user-bob' }, /owner/],
     ['an array body', [1, 2], /JSON/],
   ])('answers 400 for %s', async (_label, body, message) => {
-    const { app, tasks } = buildApp();
+    const { app, tasks, started } = buildApp();
     const res = await postTask(app, body, accessClaims());
     expect(res.status).toBe(400);
     expect(((await res.json()) as { erro: string }).erro).toMatch(message);
     expect(tasks.tasks.size).toBe(0);
+    expect(started).toEqual([]);
   });
 
   it('answers 400 for a body that is not JSON', async () => {
@@ -146,6 +151,7 @@ describe('GET /tarefas/:id', () => {
       confirmed: 30000,
       available: 20000,
       answer: 'Loja A',
+      purchases: [{ rota: '/loja/cupons/aplicaveis', status: 'paid', gastoUsdc: '0.03' }],
     });
     expect(
       await (await app.request(`/tarefas/${task.id}`, {}, env(accessClaims()))).json(),
@@ -154,6 +160,7 @@ describe('GET /tarefas/:id', () => {
       gastoUsdc: '0.03',
       disponivelUsdc: '0.02',
       resposta: 'Loja A',
+      compras: [{ rota: '/loja/cupons/aplicaveis', status: 'paid', gastoUsdc: '0.03' }],
     });
   });
 });

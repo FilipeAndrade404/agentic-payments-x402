@@ -28,7 +28,7 @@ juntos.
 | Check               | Ferramenta                                                                            | Bloqueia?             |
 | ------------------- | ------------------------------------------------------------------------------------- | --------------------- |
 | `quality`           | Prettier · ESLint (`strictTypeChecked`) · `tsc --noEmit` · Vitest com cobertura ≥ 80%, em `infra/`, `seller/`, `wallet/` e `api/`; Ruff (lint + format) e pytest com cobertura ≥ 80% em `agent/` | Sim |
-| `infra`             | build do seller, da carteira e da API + `cdk synth` com cdk-nag `AwsSolutionsChecks`                        | Sim                   |
+| `infra`             | build do seller, da carteira, da API e do agente + `cdk synth` com cdk-nag `AwsSolutionsChecks`                        | Sim                   |
 | `semgrep`           | `p/default` + regras de `.semgrep/` + teste das regras próprias                       | Só severidade `ERROR` |
 | `secrets`           | gitleaks no histórico                                                                 | Sim                   |
 | `workflows`         | zizmor                                                                                | Sim                   |
@@ -58,6 +58,8 @@ Cada arquivo `.semgrep/<nome>.yml` tem fixtures `.semgrep/<nome>.ts` e/ou `.py`,
   desafio, e o pagamento x402 é o controle de acesso. E `AwsSolutions-COG2` (MFA) e
   `AwsSolutions-COG8` (plano Plus do Cognito) em [`buyer-stack.ts`](../infra/lib/buyer-stack.ts):
   pool de teste só por convite, sem dinheiro real; a senha forte e o cadastro fechado ficam no lugar.
+  E `AwsSolutions-IAM5` granular em [`agent-stack.ts`](../infra/lib/agent-stack.ts): o log group do
+  AgentCore tem um id gerado na criação, então a role aponta para o prefixo do projeto.
 - **Semgrep**: `// nosemgrep: <rule-id>` na linha em que o achado começa, com um comentário explicando o
   porquê. A regra `cdk-iam-wildcard-resource` já ignora políticas de recurso (com `principals`),
   como a política da chave KMS em [`wallet-stack.ts`](../infra/lib/wallet-stack.ts), onde

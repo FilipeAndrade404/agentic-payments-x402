@@ -17,6 +17,8 @@ export interface AppDeps {
   tasks: TaskStore;
   clientId: string;
   newId: () => string;
+  /** Starts the buyer agent for a task, in the background (async Lambda invoke of the runner). */
+  startTask: (task: Pick<Task, 'id' | 'question'>) => Promise<void>;
 }
 
 const TASK_ID = /^[A-Za-z0-9-]{8,64}$/;
@@ -32,6 +34,8 @@ function view(task: Task) {
     disponivelUsdc: formatUsdc(task.available),
     criadaEm: task.createdAt,
     ...(task.answer === undefined ? {} : { resposta: task.answer }),
+    ...(task.error === undefined ? {} : { erro: task.error }),
+    ...(task.purchases === undefined ? {} : { compras: task.purchases }),
   };
 }
 
@@ -51,9 +55,10 @@ function parseTaskRequest(body: unknown): { question: string; ceiling: number } 
 /**
  * Buyer API. Every route needs a valid access token: API Gateway checks it first (JWT
  * authorizer) and the app checks it again before touching any data, so a request without one
- * gets 401 and creates nothing. The ceiling is set here, once, when the task is created.
+ * gets 401, creates nothing and starts no purchase. The ceiling is set here, once, when the task is
+ * created, and only then is the agent started.
  */
-export function createApp({ tasks, clientId, newId }: AppDeps) {
+export function createApp({ tasks, clientId, newId, startTask }: AppDeps) {
   const app = new Hono<{ Bindings: Bindings; Variables: Variables }>();
 
   app.onError((error, c) => {
@@ -83,6 +88,8 @@ export function createApp({ tasks, clientId, newId }: AppDeps) {
       }
       const { question, ceiling } = parseTaskRequest(body);
       const task = await tasks.create({ id: newId(), owner: c.get('user'), question, ceiling });
+      // Only after the token check and the task (with its ceiling) exist does the buyer start.
+      await startTask(task);
       return c.json(view(task), 201);
     },
   );

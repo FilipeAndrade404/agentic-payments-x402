@@ -44,12 +44,17 @@ let ids = 0;
 export function buildApp<T extends TaskStore = MemoryTaskStore>(
   tasks: T = new MemoryTaskStore() as unknown as T,
 ) {
+  const started: Pick<Task, 'id' | 'question'>[] = [];
   const app = createApp({
     tasks,
     clientId: CLIENT_ID,
     newId: () => `task-${String(++ids).padStart(4, '0')}`,
+    startTask: (task) => {
+      started.push({ id: task.id, question: task.question });
+      return Promise.resolve();
+    },
   });
-  return { app, tasks };
+  return { app, tasks, started };
 }
 
 export function env(claims?: Record<string, unknown>) {
