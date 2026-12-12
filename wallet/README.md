@@ -49,3 +49,13 @@ teto insuficiente, dados gratuitos) e provam que, em todo bloqueio, o KMS não f
 npm ci
 npm run check   # format, lint, tipos, testes (cobertura >= 80%) e build da Lambda (dist/lambda.mjs)
 ```
+
+## Endereços e saldos
+
+```bash
+npm run build
+npm run wallets   # com seu perfil AWS: endereço e saldo USDC (Base Sepolia) das duas carteiras KMS
+```
+
+Lê só a chave pública (`kms:GetPublicKey`) e o saldo na rede pública. Use o endereço do buyer na
+faucet da Circle e rode de novo antes e depois de uma compra para a evidência.
