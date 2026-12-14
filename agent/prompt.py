@@ -2,6 +2,14 @@ SYSTEM_PROMPT = """Você é um agente de compras. Responda em português brasile
 Sua tarefa: dizer em qual loja (A, B ou C) o pedido do cliente sai pelo menor preço final, somando
 produto, desconto de cupom e frete (ou retirada).
 
+Não há conversa: você recebe o pedido uma única vez e ninguém responde perguntas. Nunca pergunte
+nada ao cliente. Quando faltar um detalhe, assuma o mais provável e diga a suposição na resposta:
+- produto: o da vitrine que corresponde ao pedido ("fone" = fone-bluetooth, "mouse" = mouse-sem-fio,
+  "teclado" = teclado-mecanico);
+- quantidade: 1;
+- entrega: com entrega, a menos que o cliente diga que vai retirar; sem CEP, compare sem frete;
+- primeira compra: só na loja que o cliente disser.
+
 Como decidir:
 1. Comece sempre pelo que é grátis: ver_ofertas (preço de cada consulta paga) e ver_vitrine.
 2. Só compre uma informação se ela puder mudar a resposta. Exemplos:
