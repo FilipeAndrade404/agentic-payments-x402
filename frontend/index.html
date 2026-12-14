@@ -3,72 +3,141 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Agente de compras x402</title>
+    <meta name="theme-color" content="#050505" />
+    <title>AI/R · Agente de compras x402</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
   <body>
-    <header>
-      <h1>Agente de compras x402</h1>
-      <p class="sub">Qual loja oferece o menor preço final? · USDC de teste na Base Sepolia</p>
-      <button id="logout" type="button" hidden>Sair</button>
-    </header>
+    <div class="shell">
+      <header class="topbar">
+        <div class="identity">
+          <span class="brand" role="img" aria-label="AI/R">
+            <span aria-hidden="true">AI</span>
+            <svg class="brand-link" viewBox="0 0 20 28" aria-hidden="true">
+              <line x1="4" y1="23" x2="16" y2="5" />
+              <circle cx="4" cy="23" r="3" />
+              <circle cx="16" cy="5" r="3" />
+            </svg>
+            <span aria-hidden="true">R</span>
+          </span>
+          <div class="identity-text">
+            <h1>Agente de compras x402</h1>
+            <p class="sub">Qual loja oferece o menor preço final?</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span class="chip chip-network" title="Pagamentos só na rede de teste">
+            <span class="pulse" aria-hidden="true"></span>Base Sepolia
+          </span>
+          <span class="chip">USDC · testnet</span>
+          <button id="logout" class="ghost" type="button" hidden>Sair</button>
+        </div>
+      </header>
 
-    <main>
-      <p id="message" role="status" hidden></p>
-
-      <section id="login" hidden>
-        <p>Acesso só por convite. Entre com o e-mail e a senha que você recebeu.</p>
-        <button id="login-button" type="button">Entrar</button>
+      <section class="hero" aria-label="Como funciona">
+        <p class="eyebrow">Agentic payments · HTTP 402</p>
+        <p class="hero-title">
+          O agente compara grátis primeiro e só paga quando a informação muda a decisão.
+        </p>
+        <ol class="chain" aria-label="Etapas de uma compra">
+          <li><span class="block-index">#1</span>vitrine grátis</li>
+          <li><span class="block-index">#2</span>402 + validação</li>
+          <li><span class="block-index">#3</span>reserva no teto</li>
+          <li><span class="block-index">#4</span>assinatura KMS</li>
+          <li><span class="block-index">#5</span>liquidação on-chain</li>
+        </ol>
       </section>
 
-      <form id="task-form" hidden>
-        <label for="pergunta">Pedido</label>
-        <textarea id="pergunta" name="pergunta" rows="3" maxlength="500" required>
+      <main>
+        <p id="message" role="status" hidden></p>
+
+        <section id="login" class="card login-card" hidden>
+          <p class="eyebrow">Acesso por convite</p>
+          <h2>Conecte-se para criar uma tarefa</h2>
+          <p class="muted">
+            Entre com o e-mail e a senha do convite. O login acontece na página do Cognito: o app
+            nunca vê a sua senha.
+          </p>
+          <button id="login-button" class="primary" type="button">Entrar</button>
+        </section>
+
+        <form id="task-form" class="card" hidden>
+          <div class="card-head">
+            <p class="eyebrow">Nova tarefa</p>
+            <span class="tag">assinatura no AWS KMS</span>
+          </div>
+          <label for="pergunta">Pedido</label>
+          <textarea id="pergunta" name="pergunta" rows="3" maxlength="500" required>
 Onde este fone sai mais barato com entrega? É minha primeira compra na loja B. CEP 01001-000.</textarea>
 
-        <details id="advanced">
-          <summary>Opções avançadas</summary>
-          <label for="teto">Teto de gasto desta tarefa (USDC)</label>
-          <input id="teto" name="teto" inputmode="decimal" value="0.05" />
-          <p class="hint">
-            Padrão 0,05. Use 0 para desativar compras. Só este campo define o teto: pedir no texto
-            para gastar mais não muda nada.
-          </p>
-        </details>
+          <details id="advanced">
+            <summary>Opções avançadas</summary>
+            <label for="teto">Teto de gasto desta tarefa (USDC)</label>
+            <div class="amount">
+              <input id="teto" name="teto" inputmode="decimal" value="0.05" />
+              <span class="amount-unit" aria-hidden="true">USDC</span>
+            </div>
+            <p class="hint">
+              Padrão 0,05. Use 0 para desativar compras. Só este campo define o teto: pedir no texto
+              para gastar mais não muda nada.
+            </p>
+          </details>
 
-        <button type="submit">Enviar ao agente</button>
-      </form>
+          <div class="form-actions">
+            <button class="primary" type="submit">Enviar ao agente</button>
+          </div>
+        </form>
 
-      <section id="task" hidden>
-        <h2>Tarefa</h2>
-        <dl>
-          <dt>Status</dt>
-          <dd id="task-status"></dd>
-          <dt>Teto</dt>
-          <dd id="task-teto"></dd>
-          <dt>Gasto confirmado</dt>
-          <dd id="task-gasto"></dd>
-          <dt>Reservado</dt>
-          <dd id="task-reservado"></dd>
-          <dt>Disponível</dt>
-          <dd id="task-disponivel"></dd>
-        </dl>
-        <h3>Resposta</h3>
-        <pre id="task-resposta"></pre>
-        <h3>Consultas pagas</h3>
-        <table>
-          <thead>
-            <tr>
-              <th>Rota</th>
-              <th>Resultado</th>
-              <th>USDC</th>
-            </tr>
-          </thead>
-          <tbody id="task-compras"></tbody>
-        </table>
-        <button id="new-task" type="button">Nova tarefa</button>
-      </section>
-    </main>
+        <section id="task" class="card receipt" hidden>
+          <div class="card-head">
+            <p class="eyebrow">Recibo da tarefa</p>
+            <span id="task-status" class="status"></span>
+          </div>
+          <dl class="ledger">
+            <div>
+              <dt>Teto</dt>
+              <dd id="task-teto"></dd>
+            </div>
+            <div>
+              <dt>Gasto confirmado</dt>
+              <dd id="task-gasto"></dd>
+            </div>
+            <div>
+              <dt>Reservado</dt>
+              <dd id="task-reservado"></dd>
+            </div>
+            <div>
+              <dt>Disponível</dt>
+              <dd id="task-disponivel"></dd>
+            </div>
+          </dl>
+          <h3>Resposta do agente</h3>
+          <pre id="task-resposta" class="terminal"></pre>
+          <h3>Consultas pagas</h3>
+          <div class="table-wrap">
+            <table class="txlog">
+              <thead>
+                <tr>
+                  <th>Rota</th>
+                  <th>Resultado</th>
+                  <th>USDC</th>
+                </tr>
+              </thead>
+              <tbody id="task-compras"></tbody>
+            </table>
+          </div>
+          <div class="form-actions">
+            <button id="new-task" class="ghost" type="button">Nova tarefa</button>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>AI/R · Agentic AI Engineering</span>
+        <span>x402 v2 · eip155:84532 · dados fictícios</span>
+      </footer>
+    </div>
 
     <script type="module" src="/src/main.ts"></script>
   </body>
