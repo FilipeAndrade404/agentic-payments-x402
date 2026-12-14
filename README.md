@@ -88,8 +88,9 @@ gratuitos e carteira) está em [`docs/evidencias.md`](docs/evidencias.md).
 - [x] PR 5 · API do buyer: Cognito por convite e tarefa com teto (token de acesso)
 - [x] PR 6 · Agente: Strands com ferramentas presas às rotas do seller
 - [x] PR 7 · Agente na AWS: AgentCore Runtime e execução da tarefa em segundo plano
-- [x] PR 8 · Frontend no CloudFront: login pelo Cognito, Opções avançadas (teto) e resultado
+- [x] PR 8 · Frontend: login pelo Cognito, Opções avançadas (teto) e resultado
 - [x] PR 9 · CLI com o mesmo login, o teto por `--teto` e o teste de acesso sem token
 - [x] PR 10 · Roteiro de deploy, comando das carteiras e roteiro das evidências
+- [x] PR 11 · Página servida pela HTTP API do buyer (a SCP da organização bloqueia o CloudFront)
 - [ ] Viabilidade econômica e KPI (20 carrinhos simulados)
 - [ ] Evidências do deploy e README final

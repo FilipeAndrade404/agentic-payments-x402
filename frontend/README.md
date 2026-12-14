@@ -17,10 +17,16 @@ criação da tarefa. Pedir no texto para gastar mais não muda nada.
 
 ## Na AWS
 
-S3 privado + CloudFront. O CloudFront também encaminha `/tarefas` para a API do buyer, então a página
-e a API têm a mesma origem (sem CORS). A configuração (`config.json`: domínio de login e client id)
-é gravada pelo CDK no deploy. Cabeçalhos de segurança, incluindo uma Content-Security-Policy estrita,
-vêm do CloudFront.
+Na **mesma HTTP API do buyer**: uma Lambda pequena ([`server/site.ts`](server/site.ts)) responde
+`GET /`, `/assets/*` e `/config.json`, e as rotas `/tarefas` seguem para a API com o autorizador JWT.
+Página e API têm a mesma origem https, sem CORS. O `config.json` (domínio de login e client id) sai
+das variáveis da Lambda, definidas pelo CDK. Cada resposta leva cabeçalhos de segurança, com uma
+Content-Security-Policy estrita (só scripts próprios; conexões só com a própria origem e o login).
+
+Por que não S3 + CloudFront: a política da organização AWS (SCP) do programa bloqueia o CloudFront.
+
+`npm run build` gera `dist/` (a página) e `dist-lambda/` (a Lambda com a página dentro), que é o que o
+CDK publica.
 
 ## Local
 

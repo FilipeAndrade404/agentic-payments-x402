@@ -21,7 +21,6 @@ import * as iam from 'aws-cdk-lib/aws-iam';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as logs from 'aws-cdk-lib/aws-logs';
 import type { Construct } from 'constructs';
-import { FrontendHosting } from './frontend-hosting.js';
 
 /** Task attributes that only the API (at creation) and the wallet (amounts) may write. */
 export const PROTECTED_TASK_ATTRIBUTES = [
@@ -40,7 +39,7 @@ export interface BuyerStackProps extends StackProps {
   readonly codePath: string;
   /** Budget ledger from the wallet stack: the API creates each task there, with its ceiling. */
   readonly ledger: dynamodb.Table;
-  /** Built frontend (`frontend/dist`), served by CloudFront together with the API. */
+  /** Site Lambda with the built page (`frontend/dist-lambda`, built by `npm run build`). */
   readonly frontendPath: string;
   /** Extra sign-in callbacks for local use: the Vite dev server and the CLI. */
   readonly localCallbackUrls: string[];
@@ -49,9 +48,11 @@ export interface BuyerStackProps extends StackProps {
 }
 
 /**
- * Buyer access: a Cognito user pool where nobody can sign up (users are invited by an admin), the
- * frontend (S3 + CloudFront) and the buyer API, where every route requires a Cognito access token. API Gateway's JWT authorizer
- * rejects a request without a valid token before the Lambda runs, so nothing is created.
+ * Buyer access: a Cognito user pool where nobody can sign up (users are invited by an admin) and
+ * one HTTP API that serves the page and the buyer API under the same https origin. Every /tarefas
+ * route requires a Cognito access token: API Gateway's JWT authorizer rejects a request without a
+ * valid token before the Lambda runs, so nothing is created. Only the page's static files are
+ * public. (The organization's SCP blocks CloudFront, so the page is not on S3 + CloudFront.)
  *
  * The API is the only code that creates tasks, which is where the per-task ceiling is set.
  */
@@ -59,7 +60,8 @@ export class BuyerStack extends Stack {
   public readonly userPool: cognito.UserPool;
   public readonly client: cognito.UserPoolClient;
   public readonly loginDomain: cognito.UserPoolDomain;
-  public readonly frontend: FrontendHosting;
+  /** The app: page, /config.json and /tarefas, all on the API's https endpoint. */
+  public readonly appUrl: string;
   public readonly api: HttpApi;
   public readonly role: iam.Role;
   public readonly runnerRole: iam.Role;
@@ -109,13 +111,15 @@ export class BuyerStack extends Stack {
       },
     );
 
-    // The API comes first: CloudFront serves it under the frontend's origin, and the login client
-    // needs that origin as its callback URL. Routes and the authorizer are added further down.
+    // The API comes first: it is also the page's origin, which the login client needs as its
+    // callback URL. Routes and the authorizer are added further down.
     this.api = new HttpApi(this, 'BuyerApi', {
       apiName: `${props.projectName}-buyer`,
-      description: 'Buyer API: every route requires a Cognito access token',
+      description:
+        'Buyer app: public page files and /tarefas, which requires a Cognito access token',
       createDefaultStage: false,
     });
+    this.appUrl = this.api.apiEndpoint;
 
     // Cognito managed login: the app redirects there and never handles the password. Invited users
     // set their own password on first sign-in.
@@ -123,13 +127,7 @@ export class BuyerStack extends Stack {
       cognitoDomain: { domainPrefix: `${props.projectName}-${this.account}` },
     });
 
-    this.frontend = new FrontendHosting(this, 'Frontend', {
-      sitePath: props.frontendPath,
-      api: this.api,
-      authDomainUrl: this.loginDomain.baseUrl(),
-    });
-
-    const callbackUrls = [`${this.frontend.url}/`, ...props.localCallbackUrls];
+    const callbackUrls = [`${this.appUrl}/`, ...props.localCallbackUrls];
     this.client = this.userPool.addClient('WebClient', {
       userPoolClientName: `${props.projectName}-web`,
       generateSecret: false,
@@ -259,6 +257,48 @@ export class BuyerStack extends Stack {
       authorizer,
     });
 
+    // The page: index.html, /assets/* (hashed by Vite) and /config.json, served by a small Lambda
+    // with the same security headers (strict CSP) CloudFront would add. No data, no secret.
+    const siteLogs = new logs.LogGroup(this, 'SiteFunctionLogs', {
+      retention: logs.RetentionDays.ONE_MONTH,
+      removalPolicy: RemovalPolicy.DESTROY,
+    });
+    const siteRole = new iam.Role(this, 'SiteRole', {
+      description: 'Buyer page Lambda: writes its own logs, nothing else',
+      assumedBy: new iam.ServicePrincipal('lambda.amazonaws.com'),
+    });
+    siteLogs.grantWrite(siteRole);
+    const site = new lambda.Function(this, 'SiteFunction', {
+      description: 'Serves the buyer page (index.html, assets, config.json)',
+      runtime: lambda.Runtime.NODEJS_26_X,
+      architecture: lambda.Architecture.ARM_64,
+      handler: 'index.handler',
+      code: lambda.Code.fromAsset(props.frontendPath),
+      role: siteRole,
+      logGroup: siteLogs,
+      memorySize: 128,
+      timeout: Duration.seconds(5),
+      environment: {
+        AUTH_DOMAIN: this.loginDomain.baseUrl(),
+        USER_POOL_CLIENT_ID: this.client.userPoolClientId,
+      },
+    });
+    const siteIntegration = new HttpLambdaIntegration('SiteIntegration', site);
+    for (const path of ['/', '/config.json', '/assets/{file+}']) {
+      for (const route of this.api.addRoutes({
+        path,
+        methods: [HttpMethod.GET],
+        integration: siteIntegration,
+      })) {
+        Validations.of(route).acknowledge({
+          id: 'AwsSolutions-APIG4',
+          reason:
+            'Static page files (HTML, JS, CSS, public login config): the login page must load ' +
+            'before there is a token. Every /tarefas route keeps the JWT authorizer.',
+        });
+      }
+    }
+
     const accessLogs = new logs.LogGroup(this, 'BuyerApiAccessLogs', {
       retention: logs.RetentionDays.ONE_MONTH,
       removalPolicy: RemovalPolicy.DESTROY,
@@ -268,19 +308,15 @@ export class BuyerStack extends Stack {
       httpApi: this.api,
       stageName: '$default',
       autoDeploy: true,
-      throttle: { rateLimit: 5, burstLimit: 10 },
+      // A page load is ~4 requests (page, script, style, config), plus polling while a task runs.
+      throttle: { rateLimit: 10, burstLimit: 20 },
       accessLogSettings: {
         destination: new LogGroupLogDestination(accessLogs),
         format: AccessLogFormat.jsonWithStandardFields(),
       },
     });
 
-    this.frontend.publish({
-      authDomain: this.loginDomain.baseUrl(),
-      userPoolClientId: this.client.userPoolClientId,
-    });
-
-    new CfnOutput(this, 'FrontendUrl', { value: this.frontend.url });
+    new CfnOutput(this, 'FrontendUrl', { value: `${this.appUrl}/` });
     new CfnOutput(this, 'LoginDomainUrl', { value: this.loginDomain.baseUrl() });
     new CfnOutput(this, 'BuyerApiUrl', { value: this.api.apiEndpoint });
     new CfnOutput(this, 'UserPoolId', { value: this.userPool.userPoolId });

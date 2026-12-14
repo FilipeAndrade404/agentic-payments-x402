@@ -17,6 +17,6 @@
     "noEmit": true,
     "types": ["node", "vite/client"]
   },
-  "include": ["src", "test", "*.ts"],
-  "exclude": ["node_modules", "dist", "coverage"]
+  "include": ["src", "server", "test", "*.ts"],
+  "exclude": ["node_modules", "dist", "dist-lambda", "coverage"]
 }

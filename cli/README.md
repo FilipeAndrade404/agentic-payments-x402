@@ -5,8 +5,8 @@ Ela usa o mesmo login da página e a mesma API, e não guarda segredo nenhum.
 
 ```bash
 npm ci && npm run build
-export BUYER_APP_URL=https://<id>.cloudfront.net        # saída FrontendUrl da stack buyer
-# PowerShell: $env:BUYER_APP_URL = "https://<id>.cloudfront.net"
+export BUYER_APP_URL=https://<id>.execute-api.us-east-1.amazonaws.com   # saída FrontendUrl da stack buyer
+# PowerShell: $env:BUYER_APP_URL = "https://<id>.execute-api.us-east-1.amazonaws.com"
 
 npm run buyer -- login
 npm run buyer -- tarefa "Onde este fone sai mais barato com entrega? É minha primeira compra na loja B. CEP 01001-000." --teto 0.05

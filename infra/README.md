@@ -38,8 +38,10 @@ with a `reason`.
 - The buyer stack also has the task runner: the API invokes it asynchronously after creating a task
   (no retries), and it calls the agent and writes the answer. Its `UpdateItem` carries an IAM
   condition that rejects any update naming `ceiling`, the balances, `owner` or `question`.
-- The buyer stack also hosts the frontend (`frontend/dist`, built by `npm run build`): a private S3
-  bucket behind CloudFront (Origin Access Control, access logs, strict security headers), which
-  also forwards `/tarefas` to the API so page and API share one origin. Sign-in goes through
-  Cognito managed login (authorization code + PKCE); the client has no password flow. Callbacks:
-  the CloudFront URL plus `localCallbackUrls` from the context (Vite dev server and CLI).
+- The buyer stack also serves the frontend from the same HTTP API (`frontend/dist-lambda`, built by
+  `npm run build`): a small Lambda answers `GET /`, `/config.json` and `/assets/*` with a strict CSP
+  and the usual security headers, so page and `/tarefas` share one https origin. These three routes
+  are the only ones without the JWT authorizer. The organization's SCP blocks CloudFront, which is
+  why the page is not on S3 + CloudFront. Sign-in goes through Cognito managed login (authorization
+  code + PKCE); the client has no password flow. Callbacks: the API URL plus `localCallbackUrls`
+  from the context (Vite dev server and CLI).

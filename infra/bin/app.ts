@@ -67,8 +67,8 @@ new BuyerStack(app, `${projectName}-buyer`, {
   // Built by `npm run build` in api/.
   codePath: fileURLToPath(new URL('../../api/dist', import.meta.url)),
   ledger: wallet.ledger,
-  // Built by `npm run build` in frontend/.
-  frontendPath: fileURLToPath(new URL('../../frontend/dist', import.meta.url)),
+  // Built by `npm run build` in frontend/ (page + the Lambda that serves it).
+  frontendPath: fileURLToPath(new URL('../../frontend/dist-lambda', import.meta.url)),
   localCallbackUrls: requiredList('localCallbackUrls'),
   agentRuntimeArn: agent.runtime.attrAgentRuntimeArn,
   env,

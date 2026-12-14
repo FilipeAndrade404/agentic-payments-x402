@@ -21,7 +21,7 @@ seller/     API x402 do seller (Hono + @x402/hono) na AWS Lambda; dados fictíci
 wallet/     Lambda de pagamento do buyer: valida o 402, reserva no teto (DynamoDB) e assina no KMS
 api/        API do buyer (Hono): cria tarefas com o teto; toda rota exige token de acesso do Cognito
 agent/      agente Strands (Python 3.13, uv) para o AgentCore Runtime: decide o que comprar
-frontend/   página do buyer (TypeScript + Vite) no S3 + CloudFront; login pelo Cognito managed login
+frontend/   página do buyer (TypeScript + Vite), servida pela HTTP API do buyer; login pelo Cognito managed login
 cli/        CLI do buyer (Node): mesmo login (callback em localhost:8787), teto por --teto
 .semgrep/   regras Semgrep do projeto, cada uma com fixture de teste
 .github/    workflows, Dependabot, ruleset, CODEOWNERS, template de PR

@@ -60,14 +60,13 @@ dependências). O `cdk-outputs.json` fica fora do Git e guarda as saídas usadas
 | Saída                                 | O que é                                              |
 | ------------------------------------- | ---------------------------------------------------- |
 | `agentic-payments-x402-seller.SellerApiUrl` | API x402 do seller (rotas pagas e ofertas grátis) |
-| `agentic-payments-x402-buyer.FrontendUrl`   | o app (página, `/config.json` e `/tarefas`)      |
+| `agentic-payments-x402-buyer.FrontendUrl`   | o app: página, `/config.json` e `/tarefas` (URL da HTTP API) |
 | `agentic-payments-x402-buyer.UserPoolId`    | user pool do Cognito, para convidar usuários     |
-| `agentic-payments-x402-buyer.BuyerApiUrl`   | API do buyer direta (o app usa via CloudFront)   |
+| `agentic-payments-x402-buyer.BuyerApiUrl`   | a mesma HTTP API, sem a barra final            |
 | `agentic-payments-x402-agent.AgentRuntimeArn` | o agente no AgentCore                          |
 
 > **Custo enquanto existir:** duas chaves KMS assimétricas, cerca de US$ 1 por mês cada. O resto
-> (Lambda, HTTP API, DynamoDB sob demanda, CloudFront, S3, Cognito Essentials, AgentCore e
-> Bedrock) cobra por uso e fica em centavos no volume do desafio.
+> (Lambda, HTTP API, DynamoDB sob demanda, Cognito Essentials, AgentCore e Bedrock) cobra por uso e fica em centavos no volume do desafio.
 
 ## 4. Convidar um usuário
 
