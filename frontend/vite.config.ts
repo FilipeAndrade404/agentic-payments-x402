@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitest/config';
 
 // Local development: `npm run dev` serves the app and forwards /tarefas to the deployed buyer API,
-// the same path CloudFront uses, so the browser never needs CORS.
+// the same path the deployed page uses, so the browser never needs CORS.
 const apiUrl = process.env.BUYER_API_URL;
 
 export default defineConfig({
