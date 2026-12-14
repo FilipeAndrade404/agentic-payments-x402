@@ -60,10 +60,9 @@ Cada arquivo `.semgrep/<nome>.yml` tem fixtures `.semgrep/<nome>.ts` e/ou `.py`,
   pool de teste só por convite, sem dinheiro real; a senha forte e o cadastro fechado ficam no lugar.
   E `AwsSolutions-IAM5` granular em [`agent-stack.ts`](../infra/lib/agent-stack.ts): o log group do
   AgentCore tem um id gerado na criação, então a role aponta para o prefixo do projeto.
-  Em [`frontend-hosting.ts`](../infra/lib/frontend-hosting.ts): `CFR1` (sem bloqueio por país),
-  `CFR2` (sem WAF, que é pago; a API exige token e tem throttling), `CFR4` (certificado padrão do
-  CloudFront), `S1` no bucket que recebe os logs, `L1` no handler gerenciado do `BucketDeployment` e
-  `IAM5` só nos objetos do site (a política gerada, com curingas, é trocada pelas chamadas exatas).
+  E `AwsSolutions-APIG4` nas três rotas estáticas da página em
+  [`buyer-stack.ts`](../infra/lib/buyer-stack.ts) (`GET /`, `/config.json`, `/assets/*`): a página de
+  login precisa carregar antes de existir um token. Toda rota `/tarefas` mantém o autorizador JWT.
 - **Semgrep**: `// nosemgrep: <rule-id>` na linha em que o achado começa, com um comentário explicando o
   porquê. A regra `cdk-iam-wildcard-resource` já ignora políticas de recurso (com `principals`),
   como a política da chave KMS em [`wallet-stack.ts`](../infra/lib/wallet-stack.ts), onde

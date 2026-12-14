@@ -34,11 +34,7 @@ describe('BuyerStack', () => {
         {
           'Fn::Join': [
             '',
-            [
-              'https://',
-              { 'Fn::GetAtt': [Match.stringLikeRegexp('^FrontendDistribution'), 'DomainName'] },
-              '/',
-            ],
+            [{ 'Fn::GetAtt': [Match.stringLikeRegexp('^BuyerApi'), 'ApiEndpoint'] }, '/'],
           ],
         },
         LOCAL_CALLBACK,
@@ -60,18 +56,56 @@ describe('BuyerStack', () => {
     });
   });
 
-  it('protects every route with the JWT authorizer', () => {
-    const routes = Object.values(template.findResources('AWS::ApiGatewayV2::Route')) as {
+  function routes() {
+    return Object.values(template.findResources('AWS::ApiGatewayV2::Route')) as {
       Properties: { RouteKey: string; AuthorizationType: string; AuthorizerId?: unknown };
     }[];
-    expect(routes.map((route) => route.Properties.RouteKey).sort()).toEqual([
+  }
+
+  it('protects every /tarefas route with the JWT authorizer', () => {
+    const tarefas = routes().filter((route) => route.Properties.RouteKey.includes('/tarefas'));
+    expect(tarefas.map((route) => route.Properties.RouteKey).sort()).toEqual([
       'GET /tarefas/{id}',
       'POST /tarefas',
     ]);
-    for (const route of routes) {
+    for (const route of tarefas) {
       expect(route.Properties.AuthorizationType).toBe('JWT');
       expect(route.Properties.AuthorizerId).toBeDefined();
     }
+  });
+
+  it('leaves public only the page files: GET on /, /config.json and /assets/*', () => {
+    const open = routes().filter((route) => route.Properties.AuthorizationType !== 'JWT');
+    expect(open.map((route) => route.Properties.RouteKey).sort()).toEqual([
+      'GET /',
+      'GET /assets/{file+}',
+      'GET /config.json',
+    ]);
+  });
+
+  it('serves the page from a Lambda that can only write its logs, with the login config', () => {
+    template.hasResourceProperties('AWS::Lambda::Function', {
+      Handler: 'index.handler',
+      Runtime: 'nodejs26.x',
+      MemorySize: 128,
+      Environment: {
+        Variables: {
+          AUTH_DOMAIN: Match.anyValue(),
+          USER_POOL_CLIENT_ID: { Ref: Match.stringLikeRegexp('^BuyerUserPoolWebClient') },
+        },
+      },
+    });
+    expect(policyOf('SiteRole').map((statement) => statement.Action)).toEqual([
+      ['logs:CreateLogStream', 'logs:PutLogEvents'],
+    ]);
+  });
+
+  it('uses no CloudFront or S3 (blocked by the organization SCP) and needs no CORS', () => {
+    template.resourceCountIs('AWS::CloudFront::Distribution', 0);
+    template.resourceCountIs('AWS::S3::Bucket', 0);
+    expect(JSON.stringify(template.findResources('AWS::ApiGatewayV2::Api'))).not.toContain(
+      'CorsConfiguration',
+    );
   });
 
   function policyOf(rolePrefix: string) {
@@ -155,80 +189,10 @@ describe('BuyerStack', () => {
     });
   });
 
-  it('needs no CORS: the frontend and the API share the CloudFront origin', () => {
-    const apis = JSON.stringify(template.findResources('AWS::ApiGatewayV2::Api'));
-    expect(apis).not.toContain('CorsConfiguration');
-  });
-
-  it('serves the site from a private bucket and forwards /tarefas to the API without caching', () => {
-    template.hasResourceProperties('AWS::CloudFront::Distribution', {
-      DistributionConfig: Match.objectLike({
-        DefaultRootObject: 'index.html',
-        DefaultCacheBehavior: Match.objectLike({ ViewerProtocolPolicy: 'redirect-to-https' }),
-        CacheBehaviors: Match.arrayWith([
-          Match.objectLike({
-            PathPattern: '/tarefas/*',
-            ViewerProtocolPolicy: 'https-only',
-            // Managed CachingDisabled and AllViewerExceptHostHeader policies.
-            CachePolicyId: '4135ea2d-6df8-44a3-9df3-4b5a84be39ad',
-            OriginRequestPolicyId: 'b689b0a8-53d0-40ab-baf2-68738e2966ac',
-            AllowedMethods: Match.arrayWith(['POST']),
-          }),
-        ]),
-        Logging: Match.objectLike({ Prefix: 'cloudfront/' }),
-      }),
-    });
-    template.hasResourceProperties('AWS::CloudFront::OriginAccessControl', {
-      OriginAccessControlConfig: Match.objectLike({ SigningBehavior: 'always' }),
-    });
-    template.hasResourceProperties('AWS::S3::Bucket', {
-      PublicAccessBlockConfiguration: {
-        BlockPublicAcls: true,
-        BlockPublicPolicy: true,
-        IgnorePublicAcls: true,
-        RestrictPublicBuckets: true,
-      },
-      LoggingConfiguration: Match.objectLike({ LogFilePrefix: 's3/' }),
-    });
-  });
-
-  it('sends a strict Content-Security-Policy and the usual security headers', () => {
-    const policies = Object.values(
-      template.findResources('AWS::CloudFront::ResponseHeadersPolicy'),
-    ) as {
-      Properties: {
-        ResponseHeadersPolicyConfig: {
-          SecurityHeadersConfig: { ContentSecurityPolicy: { ContentSecurityPolicy: unknown } };
-        };
-      };
-    }[];
-    const csp = JSON.stringify(
-      policies[0]?.Properties.ResponseHeadersPolicyConfig.SecurityHeadersConfig
-        .ContentSecurityPolicy,
-    );
-    for (const directive of ["default-src 'none'", "script-src 'self'", "frame-ancestors 'none'"]) {
-      expect(csp).toContain(directive);
-    }
-    expect(csp).not.toMatch(/unsafe-inline|unsafe-eval/);
-  });
-
-  it('gives the deployment role the exact calls it makes: no wildcard actions, no "*" resource', () => {
-    const statements = policyOf('FrontendPublishRole');
-    expect(statements.map((statement) => statement.Action)).toEqual([
-      's3:GetObject',
-      ['s3:ListBucket', 's3:GetBucketTagging'],
-      ['s3:PutObject', 's3:DeleteObject', 's3:AbortMultipartUpload'],
-      ['cloudfront:CreateInvalidation', 'cloudfront:GetInvalidation'],
-      ['logs:CreateLogStream', 'logs:PutLogEvents'],
-    ]);
-    const text = JSON.stringify(statements);
-    expect(text).not.toMatch(/"Resource":"\*"|s3:\w+\*/);
-  });
-
   it('throttles the stage and keeps access logs', () => {
     template.hasResourceProperties('AWS::ApiGatewayV2::Stage', {
       StageName: '$default',
-      DefaultRouteSettings: { ThrottlingRateLimit: 5, ThrottlingBurstLimit: 10 },
+      DefaultRouteSettings: { ThrottlingRateLimit: 10, ThrottlingBurstLimit: 20 },
       AccessLogSettings: Match.objectLike({ DestinationArn: Match.anyValue() }),
     });
   });
