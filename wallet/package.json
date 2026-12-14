@@ -7,7 +7,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "build": "esbuild src/lambda.ts --bundle --platform=node --target=node24 --format=esm --minify --outfile=dist/lambda.mjs --banner:js=\"import{createRequire}from'module';const require=createRequire(import.meta.url);\"",
+    "build": "esbuild src/lambda.ts --bundle --platform=node --target=node24 --format=esm --minify --outfile=dist/lambda.mjs --banner:js=\"import{createRequire}from'module';const require=createRequire(import.meta.url);\" && esbuild src/balances-cli.ts --bundle --platform=node --target=node24 --format=esm --outfile=dist/balances.mjs --banner:js=\"import{createRequire}from'module';const require=createRequire(import.meta.url);\"",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
@@ -15,7 +15,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --coverage",
     "test:watch": "vitest",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build"
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build",
+    "wallets": "node dist/balances.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "3.1185.0",
