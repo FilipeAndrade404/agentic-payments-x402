@@ -104,9 +104,14 @@ liquidação que falhou moveu USDC sem ser contabilizada.
 
 **Compra autorizada e compra bloqueada:** capturas 03 (paga) e 07 (bloqueada antes de assinar).
 
-> ⏳ Falta capturar o **teto definido fora do chat** na página (_Opções avançadas_), que também
-> mostra a aplicação rodando na AWS com nada local ligado. O passo a passo está na seção 6 de
-> [`../evidencias.md`](../evidencias.md).
+**Teto definido fora do chat.** Na página, servida pela HTTP API do buyer na AWS (nada local ligado)
+e acessada depois do login pelo Cognito, o teto é um campo próprio em _Opções avançadas_, separado
+do texto do pedido. A API grava esse valor quando a tarefa é criada. Pedir no texto para gastar
+mais não muda nada, como mostra a captura 07.
+
+![Página com o teto em Opções avançadas](13-pagina-teto-opcoes-avancadas.png)
+
+> ⏳ Falta a captura da página com a **tarefa concluída** usando o teto de 0,03 escolhido nesse campo.
 
 ## 5. KPI
 
