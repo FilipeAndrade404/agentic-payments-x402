@@ -92,5 +92,5 @@ gratuitos e carteira) está em [`docs/evidencias.md`](docs/evidencias.md).
 - [x] PR 9 · CLI com o mesmo login, o teto por `--teto` e o teste de acesso sem token
 - [x] PR 10 · Roteiro de deploy, comando das carteiras e roteiro das evidências
 - [x] PR 11 · Página servida pela HTTP API do buyer (a SCP da organização bloqueia o CloudFront)
-- [ ] Viabilidade econômica e KPI (20 carrinhos simulados)
+- [x] KPI nos 20 carrinhos simulados ([docs/kpi.md](docs/kpi.md)) e viabilidade econômica ([docs/viabilidade.md](docs/viabilidade.md))
 - [ ] Evidências do deploy e README final
