@@ -21,16 +21,19 @@ def test_the_prompt_ends_the_answer_with_a_fixed_choice_line_for_the_kpi() -> No
     assert '"Loja escolhida: A"' in SYSTEM_PROMPT
 
 
-def test_pickup_still_prices_shipping_for_a_store_without_pickup() -> None:
-    assert "não tenha retirada gratuita" in SYSTEM_PROMPT
-
-
 def test_the_prompt_plans_the_budget_one_purchase_at_a_time() -> None:
     assert "saldoDisponivelUsdc" in SYSTEM_PROMPT
     assert "uma compra paga por vez" in SYSTEM_PROMPT
     assert "Nunca suponha frete grátis" in SYSTEM_PROMPT
 
 
-def test_the_prompt_says_shelf_prices_are_per_unit_in_cents() -> None:
-    assert "20000 = R$ 200,00" in SYSTEM_PROMPT
-    assert "multiplique pela quantidade" in SYSTEM_PROMPT
+def test_the_model_never_does_the_sums() -> None:
+    # The arithmetic slips of the first KPI runs (quantities, coupon rules) are why the comparison
+    # is a deterministic tool.
+    assert "Nunca faça contas de cabeça" in SYSTEM_PROMPT
+    assert "compre exatamente essa consulta" in SYSTEM_PROMPT
+    assert "decisao.lojaEscolhida" in SYSTEM_PROMPT
+
+
+def test_free_data_questions_spend_nothing() -> None:
+    assert "responda com ver_vitrine e não compre" in SYSTEM_PROMPT
