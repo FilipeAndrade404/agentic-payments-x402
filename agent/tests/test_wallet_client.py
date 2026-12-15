@@ -1,4 +1,7 @@
 import asyncio
+import threading
+import time
+from typing import Any
 
 import pytest
 from botocore.exceptions import ClientError
@@ -120,3 +123,41 @@ def test_to_micro(amount: object, micro: int) -> None:
 )
 def test_format_usdc(micro: int, text: str) -> None:
     assert format_usdc(micro) == text
+
+
+class SlowLambda(FakeLambda):
+    """Takes a moment per call and records how many calls overlapped."""
+
+    def __init__(self) -> None:
+        super().__init__({"/loja/cupons/aplicaveis": paid("0.03", 20000)})
+        self.active = 0
+        self.max_active = 0
+        self.guard = threading.Lock()
+
+    def invoke(self, **kwargs: Any) -> dict[str, Any]:
+        with self.guard:
+            self.active += 1
+            self.max_active = max(self.max_active, self.active)
+        time.sleep(0.05)
+        try:
+            return super().invoke(**kwargs)
+        finally:
+            with self.guard:
+                self.active -= 1
+
+
+def test_wallet_calls_of_one_task_never_overlap() -> None:
+    # Three purchases asked at once still reach the wallet one after the other, so each one sees
+    # the balance left by the previous and no two settlements run in parallel.
+    fake = SlowLambda()
+    wallet = WalletClient(fake, "fn", TASK)
+
+    async def three_at_once() -> list[dict]:
+        return await asyncio.gather(
+            *(wallet.call("/loja/cupons/aplicaveis", "POST", {"loja": s}) for s in "ABC")
+        )
+
+    results = run(three_at_once())
+    assert fake.max_active == 1
+    assert len(fake.requests) == 3
+    assert all(result["status"] == "paid" for result in results)

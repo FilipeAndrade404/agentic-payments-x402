@@ -23,3 +23,14 @@ def test_the_prompt_ends_the_answer_with_a_fixed_choice_line_for_the_kpi() -> No
 
 def test_pickup_still_prices_shipping_for_a_store_without_pickup() -> None:
     assert "não tenha retirada gratuita" in SYSTEM_PROMPT
+
+
+def test_the_prompt_plans_the_budget_one_purchase_at_a_time() -> None:
+    assert "saldoDisponivelUsdc" in SYSTEM_PROMPT
+    assert "uma compra paga por vez" in SYSTEM_PROMPT
+    assert "Nunca suponha frete grátis" in SYSTEM_PROMPT
+
+
+def test_the_prompt_says_shelf_prices_are_per_unit_in_cents() -> None:
+    assert "20000 = R$ 200,00" in SYSTEM_PROMPT
+    assert "multiplique pela quantidade" in SYSTEM_PROMPT
