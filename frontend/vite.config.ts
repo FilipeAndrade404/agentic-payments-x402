@@ -13,7 +13,7 @@ export default defineConfig({
       provider: 'v8',
       include: ['src/**/*.ts', 'server/**/*.ts'],
       // DOM and Lambda wiring only; the modules they call are tested in isolation.
-      exclude: ['src/main.ts', 'server/lambda.ts'],
+      exclude: ['src/main.ts', 'src/answer-dom.ts', 'server/lambda.ts'],
       reporter: ['text', 'lcov'],
       thresholds: { lines: 80, functions: 80, branches: 80, statements: 80 },
     },
