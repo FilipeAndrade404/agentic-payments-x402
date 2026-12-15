@@ -8,6 +8,7 @@ from botocore.config import Config
 from strands import Agent
 from strands.agent.conversation_manager import NullConversationManager
 from strands.models import BedrockModel
+from strands.tools.executors import SequentialToolExecutor
 
 from prompt import SYSTEM_PROMPT
 from shopping_tools import shopping_tools
@@ -30,14 +31,21 @@ def wallet_for(task_id: str) -> WalletClient:
     return WalletClient(lambda_client, os.environ["WALLET_FUNCTION_NAME"], task_id)
 
 
-def agent_for(wallet: WalletClient):  # noqa: ANN201 - Strands returns its own result type
-    agent = Agent(
+def build_agent(wallet: WalletClient) -> Agent:
+    return Agent(
         model=BedrockModel(model_id=os.environ["BEDROCK_MODEL_ID"], region_name=REGION),
         system_prompt=SYSTEM_PROMPT,
         tools=shopping_tools(wallet),
         conversation_manager=NullConversationManager(),
         callback_handler=None,
+        # One tool at a time: the agent sees the balance after each purchase before choosing the
+        # next one, instead of firing three purchases that the ceiling can only partly cover.
+        tool_executor=SequentialToolExecutor(),
     )
+
+
+def agent_for(wallet: WalletClient):  # noqa: ANN201 - Strands returns its own result type
+    agent = build_agent(wallet)
 
     async def answer(question: str) -> str:
         result = await agent.invoke_async(question)

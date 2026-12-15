@@ -58,6 +58,10 @@ class WalletClient:
     function_name: str
     task_id: str
     purchases: list[Purchase] = field(default_factory=list)
+    # Wallet calls of one task never overlap, even if the model asks for several tools at once:
+    # each purchase sees the balance left by the previous one, and the facilitator never gets two
+    # settlements of this wallet at the same time.
+    _turn: asyncio.Lock = field(default_factory=asyncio.Lock, repr=False)
 
     @property
     def spent_micro(self) -> int:
@@ -69,7 +73,8 @@ class WalletClient:
         if body is not None:
             request["body"] = body
         try:
-            outcome = await asyncio.to_thread(self._invoke, request)
+            async with self._turn:
+                outcome = await asyncio.to_thread(self._invoke, request)
         except (BotoCoreError, ClientError, OSError, ValueError) as error:
             logger.warning("Wallet call to %s failed (%s)", path, type(error).__name__)
             # We cannot know whether a payment happened, so the agent must not retry it.

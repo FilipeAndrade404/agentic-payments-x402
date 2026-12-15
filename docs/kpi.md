@@ -48,6 +48,10 @@ Custo da execução:
 - no máximo 20 × 0,05 = **1 USDC de teste**, que não vale nada;
 - os tokens do Bedrock (Claude Haiku 4.5) e do AgentCore, que devem ficar abaixo de US$ 1.
 
+Para medir **outra versão do agente** nos mesmos carrinhos, use outro `--saida` (por exemplo,
+`kpi-resultados-v2.json`). Com o mesmo arquivo, o comando reaproveitaria os carrinhos já concluídos
+pela versão anterior.
+
 Depois, calcule o KPI:
 
 ```powershell
