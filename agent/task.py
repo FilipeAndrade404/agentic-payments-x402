@@ -57,7 +57,14 @@ async def run_task(
 
 
 def purchases(wallet: WalletClient) -> list[dict[str, str]]:
-    return [
-        {"rota": item.path, "status": item.status, "gastoUsdc": format_usdc(item.spent_micro)}
-        for item in wallet.purchases
-    ]
+    report = []
+    for item in wallet.purchases:
+        line = {
+            "rota": item.path,
+            "status": item.status,
+            "gastoUsdc": format_usdc(item.spent_micro),
+        }
+        if item.transaction:
+            line["transacao"] = item.transaction
+        report.append(line)
+    return report

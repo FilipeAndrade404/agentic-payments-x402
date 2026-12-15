@@ -27,6 +27,8 @@ export interface PurchaseRecord {
   rota: string;
   status: string;
   gastoUsdc: string;
+  /** Settlement hash on Base Sepolia, only for a paid purchase. */
+  transacao?: string;
 }
 
 /** What the runner writes when the agent finishes. */

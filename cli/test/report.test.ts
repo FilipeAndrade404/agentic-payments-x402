@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { progressLine, report } from '../src/report.js';
+import { explorerUrl, progressLine, report } from '../src/report.js';
+
+const TX = `0x${'ab'.repeat(32)}`;
 
 const TASK = {
   id: 'task-1',
@@ -12,7 +14,7 @@ const TASK = {
   criadaEm: '2026-12-12T12:00:00.000Z',
   resposta: 'Loja A: R$ 200,00 com frete grátis.',
   compras: [
-    { rota: '/loja/cupons/aplicaveis', status: 'paid', gastoUsdc: '0.03' },
+    { rota: '/loja/cupons/aplicaveis', status: 'paid', gastoUsdc: '0.03', transacao: TX },
     { rota: '/entregas/cotacoes', status: 'blocked', gastoUsdc: '0' },
   ],
 };
@@ -24,6 +26,15 @@ describe('report', () => {
     expect(text).toContain('Loja A: R$ 200,00 com frete grátis.');
     expect(text).toContain('/loja/cupons/aplicaveis  paga  0.03 USDC');
     expect(text).toContain('/entregas/cotacoes  bloqueada antes de assinar  0 USDC');
+    expect(text).toContain(`transação: https://sepolia.basescan.org/tx/${TX}`);
+    expect(text.match(/transação:/g)).toHaveLength(1);
+  });
+
+  it('links only a well-formed hash to the block explorer', () => {
+    expect(explorerUrl(TX)).toBe(`https://sepolia.basescan.org/tx/${TX}`);
+    expect(explorerUrl(undefined)).toBeUndefined();
+    expect(explorerUrl('0x1234')).toBeUndefined();
+    expect(explorerUrl(`${TX}/../evil`)).toBeUndefined();
   });
 
   it('says when nothing had to be bought, and shows an error or a pending answer', () => {

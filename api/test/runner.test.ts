@@ -21,7 +21,10 @@ function progress(startResult = true) {
 }
 
 const EVENT = { taskId: 'task-0001', pergunta: 'Onde o fone sai mais barato?' };
-const COMPRAS = [{ rota: '/loja/cupons/aplicaveis', status: 'paid', gastoUsdc: '0.03' }];
+const TX = `0x${'ab'.repeat(32)}`;
+const COMPRAS = [
+  { rota: '/loja/cupons/aplicaveis', status: 'paid', gastoUsdc: '0.03', transacao: TX },
+];
 
 describe('runTask', () => {
   it('starts the task once, calls the agent and stores its answer and purchases', async () => {
@@ -99,5 +102,30 @@ describe('runTask', () => {
       Promise.resolve({ status: 'CONCLUIDA', resposta: 'x'.repeat(10_000) });
     const outcome = await runTask({ tasks, invokeAgent }, EVENT);
     expect(outcome !== 'skipped' && outcome.answer?.length).toBe(4000);
+  });
+
+  it('keeps only a well-formed settlement hash, and only on a paid purchase', async () => {
+    const tasks = progress();
+    const invokeAgent = () =>
+      Promise.resolve({
+        status: 'CONCLUIDA',
+        resposta: 'Loja A',
+        compras: [
+          { rota: '/agregador/cupons', status: 'paid', gastoUsdc: '0.01', transacao: TX },
+          {
+            rota: '/loja/cupons/aplicaveis',
+            status: 'paid',
+            gastoUsdc: '0.03',
+            transacao: 'javascript:x',
+          },
+          { rota: '/entregas/cotacoes', status: 'blocked', gastoUsdc: '0', transacao: TX },
+        ],
+      });
+    const outcome = await runTask({ tasks, invokeAgent }, EVENT);
+    expect(outcome !== 'skipped' && outcome.purchases.map((item) => item.transacao)).toEqual([
+      TX,
+      undefined,
+      undefined,
+    ]);
   });
 });

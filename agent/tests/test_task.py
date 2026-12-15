@@ -4,7 +4,7 @@ import pytest
 
 from shopping_tools import shopping_tools
 from task import parse_payload, run_task
-from tests.conftest import TASK, FakeLambda, blocked, paid
+from tests.conftest import TASK, TX, FakeLambda, blocked, paid
 from wallet_client import WalletClient
 
 QUESTION = "Onde este fone sai mais barato com entrega? É minha primeira compra na loja B."
@@ -51,8 +51,13 @@ def test_compra_util_reports_the_answer_and_the_total_spent() -> None:
         "resposta": "Loja A: R$ 200,00 com frete grátis.",
         "gastoUsdc": "0.05",
         "compras": [
-            {"rota": "/loja/cupons/aplicaveis", "status": "paid", "gastoUsdc": "0.03"},
-            {"rota": "/entregas/cotacoes", "status": "paid", "gastoUsdc": "0.02"},
+            {
+                "rota": "/loja/cupons/aplicaveis",
+                "status": "paid",
+                "gastoUsdc": "0.03",
+                "transacao": TX,
+            },
+            {"rota": "/entregas/cotacoes", "status": "paid", "gastoUsdc": "0.02", "transacao": TX},
         ],
     }
 
