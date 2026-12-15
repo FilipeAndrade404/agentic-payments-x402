@@ -126,7 +126,9 @@ aws cloudtrail lookup-events --lookup-attributes AttributeKey=EventName,Attribut
   --max-results 10 --query "Events[].{hora:EventTime,quem:Username}" --output table
 
 # A política da chave: quem pode assinar e o Deny para qualquer outro principal
-aws kms get-key-policy --key-id alias/agentic-payments-x402/buyer-wallet --policy-name default `
+$chave = aws kms describe-key --key-id alias/agentic-payments-x402/buyer-wallet `
+  --query KeyMetadata.KeyId --output text   # get-key-policy não aceita alias, só o ID
+aws kms get-key-policy --key-id $chave --policy-name default `
   --query Policy --output text | ConvertFrom-Json | Select-Object -ExpandProperty Statement |
   Select-Object Sid, Effect, @{n = "Action"; e = { $_.Action -join ", " } } | Format-Table -Wrap
 

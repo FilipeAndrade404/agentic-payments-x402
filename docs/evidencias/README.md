@@ -18,8 +18,10 @@ atualização das três rotas pagas. `GET /agregador/cupons` sem pagamento respo
 
 ![Ofertas e 402](01-x402-ofertas-e-402-cupons.png)
 
-> ⏳ Falta capturar o 402 das outras duas rotas (`POST /loja/cupons/aplicaveis` e
-> `POST /entregas/cotacoes`). Os comandos estão na seção 1 de [`../evidencias.md`](../evidencias.md).
+As outras duas rotas pagas, `POST /loja/cupons/aplicaveis` (0,03) e `POST /entregas/cotacoes`
+(0,02), também respondem 402 com o `Payment-Required`:
+
+![402 das rotas POST](01b-x402-402-loja-e-frete.png)
 
 **Compra confirmada com o dado entregue ao buyer.** Esta captura reúne:
 - o saldo das carteiras antes;
