@@ -169,6 +169,36 @@ def test_the_second_cep_quote_is_tried_and_blocked_with_a_003_ceiling() -> None:
     assert after["decisao"]["lojaEscolhida"] == "A"
 
 
+def test_a_failed_settlement_is_explained_and_not_suggested_again() -> None:
+    knowledge = Knowledge()
+    knowledge.learn("/produtos", None, {"status": "free", "data": FIXTURE["vitrine"]})
+    cart = CARTS["c01"]
+    knowledge.learn(
+        "/agregador/cupons",
+        None,
+        {"status": "not_settled", "reason": "invalid_exact_evm_transaction_failed"},
+    )
+    result = compare(knowledge, cart["carrinho"], cart["cep"], False, "B")
+    assert result["proximaConsulta"] is None
+    assert "falhou na rede" in result["aviso"]
+    assert "nada foi cobrado" in result["aviso"]
+    assert "Isso não foi o teto" in result["aviso"]
+    assert "bloqueou" not in result["aviso"]
+    assert result["decisao"]["certa"] is False
+    assert knowledge.coupons is None
+
+
+def test_a_failed_shipping_quote_does_not_stop_the_coupons() -> None:
+    # Only the query that failed is held back; one that never failed is still suggested.
+    knowledge = Knowledge()
+    knowledge.learn("/produtos", None, {"status": "free", "data": FIXTURE["vitrine"]})
+    knowledge.learn("/entregas/cotacoes", None, {"status": "not_settled"})
+    cart = CARTS["c01"]
+    result = compare(knowledge, cart["carrinho"], cart["cep"], False, "B")
+    assert result["proximaConsulta"]["ferramenta"] == "comprar_cupons_divulgados"
+    assert "falhou na rede" in result["aviso"]
+
+
 def test_without_a_cep_the_shipping_stays_unknown() -> None:
     knowledge = Knowledge()
     knowledge.learn("/produtos", None, {"status": "free", "data": FIXTURE["vitrine"]})
