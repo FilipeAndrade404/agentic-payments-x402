@@ -131,7 +131,13 @@ export function paymentRequired(accepts: PaymentRequirements[]): PaymentRequired
 }
 
 type SettleMode =
-  'success' | 'reject' | 'network_error' | 'ok_without_receipt' | 'settle_failed' | 'verify_failed';
+  | 'success'
+  | 'reject'
+  | 'network_error'
+  | 'ok_without_receipt'
+  | 'settle_failed'
+  | 'settle_failed_once'
+  | 'verify_failed';
 
 interface SellerOptions {
   /** Price per path in USDC base units; paths not listed are free. */
@@ -213,7 +219,10 @@ export function fakeSeller(options: SellerOptions = {}) {
         headers: { 'payment-required': encodePaymentRequiredHeader(refused) },
       });
     }
-    if (settle === 'settle_failed') {
+    const failsNow =
+      settle === 'settle_failed' ||
+      (settle === 'settle_failed_once' && calls.filter((call) => call.paid).length === 1);
+    if (failsNow) {
       const failed = encodePaymentResponseHeader({
         success: false,
         errorReason: 'Transaction Failed',

@@ -78,10 +78,36 @@ function sellerUrl(base: URL, path: string): URL {
  * 4. only then sign in KMS, and only that exact transfer;
  * 5. confirm the spend if the seller settled, release the reservation if it did not.
  */
+/**
+ * Refusals that mean the facilitator's settlement transaction failed on-chain after our
+ * authorization was verified. No USDC moved (the ledger and the wallets reconcile), so one fresh
+ * attempt is safe: it reads a new 402, validates, reserves and signs a new authorization.
+ */
+const RETRYABLE_REASONS = new Set(['invalid_exact_evm_transaction_failed', 'transaction_failed']);
+/** Retry only if the first attempt was quick enough for a second one to fit the Lambda timeout. */
+const RETRY_WINDOW_MS = 12_000;
+
 export async function purchase(
   deps: WalletDeps,
   request: PurchaseRequest,
 ): Promise<PurchaseOutcome> {
+  const clock = deps.now ?? Date.now;
+  const started = clock();
+  const outcome = await attempt(deps, request);
+  if (
+    outcome.status !== 'not_settled' ||
+    !RETRYABLE_REASONS.has(outcome.reason) ||
+    clock() - started > RETRY_WINDOW_MS
+  ) {
+    return outcome;
+  }
+  console.warn(
+    JSON.stringify({ event: 'payment_retry', path: request.path, reason: outcome.reason }),
+  );
+  return attempt(deps, request);
+}
+
+async function attempt(deps: WalletDeps, request: PurchaseRequest): Promise<PurchaseOutcome> {
   let url: URL;
   try {
     url = sellerUrl(deps.sellerBaseUrl, request.path);
