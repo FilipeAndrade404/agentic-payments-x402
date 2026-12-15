@@ -117,10 +117,11 @@ def is_tx_hash(value: object) -> bool:
 
 
 def summarize(outcome: dict) -> dict:
-    """What the model sees: the data and what it cost, without internal fields."""
+    """What the model sees: the data and what it cost, without internal fields.
+
+    No balance: the model does not see the ceiling or what is left of it. It tries the purchase
+    that can change the answer and the backend decides; a purchase that does not fit comes back
+    as blocked before signing (the evidence the challenge asks for). With the balance in view,
+    the model skipped that purchase on its own and the backend never had to block it."""
     keep = ("status", "httpStatus", "data", "spent", "reason", "message")
-    summary = {key: outcome[key] for key in keep if key in outcome}
-    balance = outcome.get("balance")
-    if isinstance(balance, dict) and "available" in balance:
-        summary["saldoDisponivelUsdc"] = format_usdc(int(balance["available"]))
-    return summary
+    return {key: outcome[key] for key in keep if key in outcome}

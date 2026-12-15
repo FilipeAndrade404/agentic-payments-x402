@@ -49,7 +49,7 @@ def test_counts_paid_and_pending_purchases_but_not_free_or_blocked() -> None:
     ]
 
 
-def test_shows_the_model_data_cost_and_balance_without_internal_fields() -> None:
+def test_shows_the_model_data_and_cost_without_the_balance_or_internal_fields() -> None:
     wallet = WalletClient(
         FakeLambda({"/agregador/cupons": paid("0.01", 40000, {"cupons": []})}), "fn", TASK
     )
@@ -59,7 +59,6 @@ def test_shows_the_model_data_cost_and_balance_without_internal_fields() -> None
         "httpStatus": 200,
         "data": {"cupons": []},
         "spent": "0.01",
-        "saldoDisponivelUsdc": "0.04",
     }
 
 
@@ -86,7 +85,7 @@ def test_a_blocked_purchase_reaches_the_model_with_its_reason() -> None:
     summary = run(wallet.call("/entregas/cotacoes", "POST", {"cep": "01001000"}))
     assert summary["status"] == "blocked"
     assert summary["reason"] == "insufficient_budget"
-    assert summary["saldoDisponivelUsdc"] == "0"
+    assert "balance" not in summary
 
 
 @pytest.mark.parametrize(
