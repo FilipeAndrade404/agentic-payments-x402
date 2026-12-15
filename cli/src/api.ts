@@ -2,6 +2,7 @@ export interface Purchase {
   rota: string;
   status: string;
   gastoUsdc: string;
+  transacao?: string;
 }
 
 export interface TaskView {

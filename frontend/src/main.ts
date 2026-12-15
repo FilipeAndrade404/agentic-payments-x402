@@ -1,6 +1,6 @@
 import { type TaskView, SessionExpired, createTask, getTask, isFinished } from './api.js';
 import { beginLogin, completeLogin, currentSession, logoutUrl } from './auth.js';
-import { checkCeiling, purchaseLabel, statusLabel } from './ceiling.js';
+import { checkCeiling, explorerUrl, purchaseLabel, shortHash, statusLabel } from './ceiling.js';
 import { type AppConfig, loadConfig } from './config.js';
 
 const POLL_MS = 3000;
@@ -31,6 +31,25 @@ function say(text: string | undefined): void {
   message.hidden = !text;
 }
 
+/** A link to the settlement on BaseScan, so anyone can check the payment happened. */
+function transactionCell(hash: string | undefined): HTMLTableCellElement {
+  const cell = document.createElement('td');
+  const url = explorerUrl(hash);
+  if (!url || !hash) {
+    cell.textContent = '—';
+    return cell;
+  }
+  const link = document.createElement('a');
+  link.href = url;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.className = 'tx-link';
+  link.title = hash;
+  link.textContent = shortHash(hash);
+  cell.append(link);
+  return cell;
+}
+
 function renderTask(task: TaskView): void {
   element('task-status').textContent = statusLabel(task.status);
   element('task-teto').textContent = `${task.tetoUsdc} USDC`;
@@ -40,17 +59,21 @@ function renderTask(task: TaskView): void {
   element('task-resposta').textContent = task.resposta ?? task.erro ?? 'Aguardando o agente…';
   const rows = (task.compras ?? []).map((purchase) => {
     const row = document.createElement('tr');
-    for (const text of [purchase.rota, purchaseLabel(purchase.status), purchase.gastoUsdc]) {
+    for (const text of [purchase.rota, purchaseLabel(purchase.status)]) {
       const cell = document.createElement('td');
       cell.textContent = text;
       row.append(cell);
     }
+    row.append(transactionCell(purchase.transacao));
+    const spent = document.createElement('td');
+    spent.textContent = purchase.gastoUsdc;
+    row.append(spent);
     return row;
   });
   if (rows.length === 0) {
     const row = document.createElement('tr');
     const cell = document.createElement('td');
-    cell.colSpan = 3;
+    cell.colSpan = 4;
     cell.textContent = isFinished(task) ? 'Nenhuma: o agente não precisou comprar.' : '—';
     row.append(cell);
     rows.push(row);

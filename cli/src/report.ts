@@ -15,6 +15,15 @@ const PURCHASE: Record<string, string> = {
   erro: 'erro na carteira',
 };
 
+const TX_HASH = /^0x[0-9a-fA-F]{64}$/;
+
+/** Where anyone can check a settlement on Base Sepolia. */
+export function explorerUrl(hash: string | undefined): string | undefined {
+  return hash !== undefined && TX_HASH.test(hash)
+    ? `https://sepolia.basescan.org/tx/${hash}`
+    : undefined;
+}
+
 export function progressLine(task: TaskView): string {
   return `[${STATUS[task.status] ?? task.status}] gasto ${task.gastoUsdc} USDC · reservado ${task.reservadoUsdc} · disponível ${task.disponivelUsdc} de ${task.tetoUsdc}`;
 }
@@ -36,6 +45,8 @@ export function report(task: TaskView): string {
     lines.push(
       `  ${purchase.rota}  ${PURCHASE[purchase.status] ?? purchase.status}  ${purchase.gastoUsdc} USDC`,
     );
+    const url = explorerUrl(purchase.transacao);
+    if (url) lines.push(`    transação: ${url}`);
   }
   return lines.join('\n');
 }

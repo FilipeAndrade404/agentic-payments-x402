@@ -7,6 +7,7 @@ import pytest
 from wallet_client import WalletClient
 
 TASK = "task-0001"
+TX = "0x" + "07" * 32
 
 
 class FakeLambda:
@@ -33,7 +34,7 @@ def paid(spent: str, available: int, data: object = None) -> dict[str, Any]:
         "httpStatus": 200,
         "data": data or {"ok": True},
         "spent": spent,
-        "transaction": "0x" + "07" * 32,
+        "transaction": TX,
         "balance": {"ceiling": 50000, "confirmed": 0, "reserved": 0, "available": available},
     }
 

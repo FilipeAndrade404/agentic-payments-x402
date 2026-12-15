@@ -37,3 +37,17 @@ const PURCHASE: Record<string, string> = {
 export function purchaseLabel(status: string): string {
   return PURCHASE[status] ?? status;
 }
+
+const TX_HASH = /^0x[0-9a-fA-F]{64}$/;
+
+/** Where anyone can check a settlement on Base Sepolia; nothing for a malformed hash. */
+export function explorerUrl(hash: string | undefined): string | undefined {
+  return hash !== undefined && TX_HASH.test(hash)
+    ? `https://sepolia.basescan.org/tx/${hash}`
+    : undefined;
+}
+
+/** 0x1234…cdef */
+export function shortHash(hash: string): string {
+  return `${hash.slice(0, 6)}…${hash.slice(-4)}`;
+}

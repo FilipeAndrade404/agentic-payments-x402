@@ -8,6 +8,7 @@ carries only the task, the seller path, the method and the body.
 import asyncio
 import json
 import logging
+import re
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
 from typing import Any, Protocol
@@ -17,6 +18,7 @@ from botocore.exceptions import BotoCoreError, ClientError
 logger = logging.getLogger(__name__)
 
 MICRO = Decimal(1_000_000)
+TX_HASH = re.compile(r"^0x[0-9a-fA-F]{64}$")
 
 
 class LambdaInvoker(Protocol):
@@ -45,6 +47,9 @@ class Purchase:
     path: str
     status: str
     spent_micro: int
+    # Hash of the settlement on Base Sepolia, only for a paid purchase. Kept for the report, never
+    # shown to the model: it changes no decision.
+    transaction: str = ""
 
 
 @dataclass
@@ -76,7 +81,15 @@ class WalletClient:
         status = str(outcome.get("status", "erro"))
         spent = to_micro(outcome.get("spent")) if status in ("paid", "pending") else 0
         if status != "free":
-            self.purchases.append(Purchase(path=path, status=status, spent_micro=spent))
+            transaction = outcome.get("transaction") if status == "paid" else None
+            self.purchases.append(
+                Purchase(
+                    path=path,
+                    status=status,
+                    spent_micro=spent,
+                    transaction=transaction if is_tx_hash(transaction) else "",
+                )
+            )
         return summarize(outcome)
 
     def _invoke(self, request: dict[str, Any]) -> dict:
@@ -92,6 +105,10 @@ class WalletClient:
         if not isinstance(result, dict):
             raise ValueError("wallet returned something that is not an object")
         return result
+
+
+def is_tx_hash(value: object) -> bool:
+    return isinstance(value, str) and TX_HASH.fullmatch(value) is not None
 
 
 def summarize(outcome: dict) -> dict:

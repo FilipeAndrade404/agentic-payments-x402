@@ -566,6 +566,14 @@ button.primary:hover {
   font-family: var(--air-mono);
 }
 
+.tx-link {
+  font-family: var(--air-mono);
+  color: var(--air-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  white-space: nowrap;
+}
+
 .txlog tbody tr:hover td {
   background: rgba(255, 255, 255, 0.035);
 }

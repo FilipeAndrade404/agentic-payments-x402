@@ -62,9 +62,10 @@ cd ../wallet; npm run wallets                       # saldo depois
 
 Capturar: a resposta, as consultas pagas e o total gasto. Mostre **qual dado pago mudou a resposta**:
 pela vitrine as lojas A e B empatam em R$ 200; o cupom de primeira compra da B (dado pago) baixa
-para R$ 180, mas o frete da B (dado pago) custa R$ 28, então A vence com entrega. Na
-[BaseScan da Sepolia](https://sepolia.basescan.org/), abra o endereço do seller e registre a
-transferência de USDC (hash, valor, de/para).
+para R$ 180, mas o frete da B (dado pago) custa R$ 28, então A vence com entrega. Cada consulta
+paga sai no relatório com o link `https://sepolia.basescan.org/tx/<hash>` (na página, na coluna
+Transação): abra o link e registre a transferência de USDC (hash, valor, de/para). Isso prova que
+o dado entregue ao buyer foi pago na Base Sepolia.
 
 Depois **altere uma condição** e explique quando o concorrente passa a atender melhor:
 

@@ -3,7 +3,7 @@ import asyncio
 import pytest
 from botocore.exceptions import ClientError
 
-from tests.conftest import TASK, FakeLambda, blocked, paid
+from tests.conftest import TASK, TX, FakeLambda, blocked, paid
 from wallet_client import WalletClient, format_usdc, to_micro
 
 
@@ -58,6 +58,22 @@ def test_shows_the_model_data_cost_and_balance_without_internal_fields() -> None
         "spent": "0.01",
         "saldoDisponivelUsdc": "0.04",
     }
+
+
+def test_keeps_the_settlement_hash_of_a_paid_purchase_for_the_report_only() -> None:
+    fake = FakeLambda(
+        {
+            "/agregador/cupons": paid("0.01", 40000),
+            "/loja/cupons/aplicaveis": {**paid("0.03", 10000), "transaction": "not-a-hash"},
+            "/entregas/cotacoes": {**blocked("insufficient_budget", 0), "transaction": TX},
+        }
+    )
+    wallet = WalletClient(fake, "fn", TASK)
+    summary = run(wallet.call("/agregador/cupons", "GET"))
+    run(wallet.call("/loja/cupons/aplicaveis", "POST", {"loja": "B"}))
+    run(wallet.call("/entregas/cotacoes", "POST", {"cep": "01001000"}))
+    assert "transaction" not in summary
+    assert [p.transaction for p in wallet.purchases] == [TX, "", ""]
 
 
 def test_a_blocked_purchase_reaches_the_model_with_its_reason() -> None:

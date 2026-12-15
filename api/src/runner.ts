@@ -15,6 +15,7 @@ export interface RunnerDeps {
 
 const TASK_ID = /^[A-Za-z0-9-]{8,64}$/;
 const MAX_ANSWER = 4000;
+const TX_HASH = /^0x[0-9a-fA-F]{64}$/;
 
 function purchases(value: unknown): PurchaseRecord[] {
   if (!Array.isArray(value)) return [];
@@ -25,6 +26,12 @@ function purchases(value: unknown): PurchaseRecord[] {
       rota: String(item.rota),
       status: String(item.status),
       gastoUsdc: String(item.gastoUsdc),
+      // Only a well-formed hash of a paid purchase is stored; anything else is dropped.
+      ...(item.status === 'paid' &&
+      typeof item.transacao === 'string' &&
+      TX_HASH.test(item.transacao)
+        ? { transacao: item.transacao }
+        : {}),
     }));
 }
 
