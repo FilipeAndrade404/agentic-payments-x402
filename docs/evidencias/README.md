@@ -87,7 +87,14 @@ assinar. A política da chave também tem um `Deny` explícito para qualquer out
 
 ![CloudTrail Sign](09-cloudtrail-sign-so-payment-role.png)
 
-> ⏳ Falta capturar a política da chave (comando na seção 6 de [`../evidencias.md`](../evidencias.md)).
+**A política da chave** tem duas regras:
+- **`Allow kms:*`** para a conta. É a regra padrão da AWS: delega a decisão às políticas de IAM, e
+  só a role de pagamento tem `kms:Sign` no IAM;
+- **`OnlyPaymentRoleSigns`**, um **`Deny` de `kms:Sign`** para qualquer principal que não seja a
+  role de pagamento. Um `Deny` vence qualquer `Allow`, então nem um administrador da conta consegue
+  assinar com a carteira.
+
+![Política da chave](09b-politica-da-chave-kms.png)
 
 **Teto contra a blockchain.** A soma do gasto confirmado no ledger (1,19 USDC em 46 tarefas) é
 exatamente o que saiu da carteira do buyer (20 − 18,81) e entrou na do seller (1,19). Nenhuma
