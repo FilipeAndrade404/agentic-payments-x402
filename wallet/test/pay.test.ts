@@ -197,35 +197,91 @@ describe('purchase', () => {
     ]);
   });
 
-  it.each([
-    ['settle_failed', 'transaction_failed'],
-    ['verify_failed', 'invalid_exact_evm_payload_authorization_valid_after'],
-  ] as const)(
-    'records why a paid retry was refused (%s) and moves no money',
-    async (settle, reason) => {
-      const ledger = new MemoryBudgetStore({ [TASK]: 50000 });
-      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-      const deps = walletDeps({ ledger, fetch: fakeSeller({ settle }).fetch });
+  it('records why a verification was refused, moves no money and does not retry it', async () => {
+    const ledger = new MemoryBudgetStore({ [TASK]: 50000 });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const seller = fakeSeller({ settle: 'verify_failed' });
+    const deps = walletDeps({ ledger, fetch: seller.fetch });
+    const reason = 'invalid_exact_evm_payload_authorization_valid_after';
 
-      expect(await purchase(deps, COUPONS)).toMatchObject({
-        status: 'not_settled',
-        httpStatus: 402,
-        reason,
-        spent: '0',
-        balance: { confirmed: 0, reserved: 0, available: 50000 },
-      });
-      expect([...ledger.payments.values()]).toEqual([
-        { amount: 30000, status: 'RELEASED', detail: `not_settled_402_${reason}` },
-      ]);
-      expect(JSON.parse(String(warn.mock.calls[0]?.[0]))).toEqual({
-        event: 'payment_not_settled',
-        path: '/loja/cupons/aplicaveis',
-        httpStatus: 402,
-        reason,
-      });
-      warn.mockRestore();
-    },
-  );
+    expect(await purchase(deps, COUPONS)).toMatchObject({
+      status: 'not_settled',
+      httpStatus: 402,
+      reason,
+      spent: '0',
+      balance: { confirmed: 0, reserved: 0, available: 50000 },
+    });
+    expect([...ledger.payments.values()]).toEqual([
+      { amount: 30000, status: 'RELEASED', detail: `not_settled_402_${reason}` },
+    ]);
+    expect(seller.calls.filter((call) => call.paid)).toHaveLength(1);
+    expect(warn.mock.calls.map((call) => JSON.parse(String(call[0])) as unknown)).toEqual([
+      { event: 'payment_not_settled', path: '/loja/cupons/aplicaveis', httpStatus: 402, reason },
+    ]);
+    warn.mockRestore();
+  });
+
+  it('a failed settlement transaction is tried once more with a new reservation and signature', async () => {
+    const ledger = new MemoryBudgetStore({ [TASK]: 50000 });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const seller = fakeSeller({ settle: 'settle_failed_once' });
+    const deps = walletDeps({ ledger, fetch: seller.fetch });
+
+    expect(await purchase(deps, COUPONS)).toMatchObject({
+      status: 'paid',
+      spent: '0.03',
+      balance: { confirmed: 30000, reserved: 0, available: 20000 },
+    });
+    expect([...ledger.payments.values()].map((p) => [p.status, p.detail])).toEqual([
+      ['RELEASED', 'not_settled_402_transaction_failed'],
+      ['CONFIRMED', expect.stringMatching(/^0x07/) as unknown],
+    ]);
+    // Each attempt reads its own 402 and signs a new authorization.
+    expect(seller.calls).toEqual([
+      { path: '/loja/cupons/aplicaveis', paid: false },
+      { path: '/loja/cupons/aplicaveis', paid: true },
+      { path: '/loja/cupons/aplicaveis', paid: false },
+      { path: '/loja/cupons/aplicaveis', paid: true },
+    ]);
+    expect(deps.signCalls).toHaveLength(2);
+    expect(
+      warn.mock.calls.map((call) => (JSON.parse(String(call[0])) as { event: string }).event),
+    ).toEqual(['payment_not_settled', 'payment_retry']);
+    warn.mockRestore();
+  });
+
+  it('gives up after the second failed settlement, with the whole budget back', async () => {
+    const ledger = new MemoryBudgetStore({ [TASK]: 50000 });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const seller = fakeSeller({ settle: 'settle_failed' });
+    const deps = walletDeps({ ledger, fetch: seller.fetch });
+
+    expect(await purchase(deps, COUPONS)).toMatchObject({
+      status: 'not_settled',
+      reason: 'transaction_failed',
+      spent: '0',
+      balance: { confirmed: 0, reserved: 0, available: 50000 },
+    });
+    expect(seller.calls.filter((call) => call.paid)).toHaveLength(2);
+    expect([...ledger.payments.values()].map((p) => p.status)).toEqual(['RELEASED', 'RELEASED']);
+    warn.mockRestore();
+  });
+
+  it('does not retry when the first attempt took too long for a second one to fit', async () => {
+    const ledger = new MemoryBudgetStore({ [TASK]: 50000 });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const seller = fakeSeller({ settle: 'settle_failed_once' });
+    let time = 1_800_000_000_000;
+    const deps = walletDeps({
+      ledger,
+      fetch: seller.fetch,
+      now: () => (time += 7_000),
+    });
+
+    expect(await purchase(deps, COUPONS)).toMatchObject({ status: 'not_settled' });
+    expect(seller.calls.filter((call) => call.paid)).toHaveLength(1);
+    warn.mockRestore();
+  });
 
   it('keeps the reservation when the seller does not answer after the signature', async () => {
     const ledger = new MemoryBudgetStore({ [TASK]: 50000 });
