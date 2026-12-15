@@ -14,3 +14,12 @@ def test_the_prompt_forbids_questions_because_the_task_runs_once() -> None:
     assert "Nunca pergunte" in SYSTEM_PROMPT
     assert "quantidade: 1" in SYSTEM_PROMPT
     assert "fone-bluetooth" in SYSTEM_PROMPT
+
+
+def test_the_prompt_ends_the_answer_with_a_fixed_choice_line_for_the_kpi() -> None:
+    # seller/src/kpi.ts reads this line to measure the average final cost per order.
+    assert '"Loja escolhida: A"' in SYSTEM_PROMPT
+
+
+def test_pickup_still_prices_shipping_for_a_store_without_pickup() -> None:
+    assert "não tenha retirada gratuita" in SYSTEM_PROMPT

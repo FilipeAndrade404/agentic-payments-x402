@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 import { spawn } from 'node:child_process';
+import { readFile, writeFile } from 'node:fs/promises';
 import { argv, env, exit, platform, stderr, stdout } from 'node:process';
 import { ApiError, createTask, getTask, request, waitForTask } from './api.js';
 import { HELP, type Parsed, parseArgs } from './args.js';
 import { appUrlFrom, loadConfig } from './config.js';
+import { parseKpiCases, parseKpiFile, runKpi } from './kpi.js';
 import { login } from './login.js';
 import { progressLine, report } from './report.js';
 import { clearSession, loadSession, saveSession, sessionPath } from './session.js';
@@ -67,6 +69,38 @@ async function run(parsed: Parsed): Promise<number> {
       const task = await getTask(fetch, appUrl, await token(parsed, appUrl), command.id);
       print(task, report(task));
       return 0;
+    }
+    case 'kpi': {
+      const cases = parseKpiCases(await readFile(command.arquivo, 'utf8'));
+      const previous = parseKpiFile(await readFile(command.saida, 'utf8').catch(() => undefined));
+      stdout.write(
+        `${String(cases.length)} carrinhos, teto ${command.teto} USDC cada (no máximo ${(
+          cases.length * Number(command.teto)
+        ).toFixed(2)} USDC de teste).\n`,
+      );
+      const file = await runKpi(
+        {
+          runTask: async (pergunta, tetoUsdc) => {
+            // A fresh token per cart: the run takes longer than one access token lives.
+            const accessToken = await token(parsed, appUrl);
+            const created = await createTask(fetch, appUrl, accessToken, { pergunta, tetoUsdc });
+            return waitForTask(
+              async () => getTask(fetch, appUrl, await token(parsed, appUrl), created.id),
+              () => undefined,
+            );
+          },
+          save: (result) => writeFile(command.saida, `${JSON.stringify(result, null, 2)}\n`),
+          log: (line) => stdout.write(`${line}\n`),
+        },
+        cases,
+        command.teto,
+        previous,
+      );
+      const finished = file.resultados.filter((r) => r.tarefa.status === 'CONCLUIDA').length;
+      stdout.write(
+        `\n${String(finished)} de ${String(file.resultados.length)} concluídos. Resultados em ${command.saida}.\nCalcule o KPI com: cd ../seller; npm run kpi -- ../cli/${command.saida}\n`,
+      );
+      return finished === file.resultados.length ? 0 : 1;
     }
     case 'tarefa': {
       const accessToken = await token(parsed, appUrl);
