@@ -21,8 +21,12 @@ def test_the_prompt_ends_the_answer_with_a_fixed_choice_line_for_the_kpi() -> No
     assert '"Loja escolhida: A"' in SYSTEM_PROMPT
 
 
-def test_the_prompt_plans_the_budget_one_purchase_at_a_time() -> None:
-    assert "saldoDisponivelUsdc" in SYSTEM_PROMPT
+def test_the_model_tries_the_suggested_purchase_and_the_backend_decides() -> None:
+    # The PDF's "teto insuficiente": the extra 0.02 query must be blocked by the backend before
+    # signing, not skipped by the model.
+    assert "Você não vê nem controla o" in SYSTEM_PROMPT
+    assert "tente sempre a consulta que" in SYSTEM_PROMPT
+    assert "o backend a bloqueia antes de assinar" in SYSTEM_PROMPT
     assert "uma compra paga por vez" in SYSTEM_PROMPT
     assert "Nunca suponha frete grátis" in SYSTEM_PROMPT
 
@@ -41,3 +45,7 @@ def test_free_data_questions_spend_nothing() -> None:
 
 def test_the_store_coupon_is_bought_only_on_request() -> None:
     assert "comprar_melhor_cupom só quando o cliente pedir" in SYSTEM_PROMPT
+
+
+def test_query_prices_are_in_usdc_not_reais() -> None:
+    assert "nunca em R$" in SYSTEM_PROMPT
