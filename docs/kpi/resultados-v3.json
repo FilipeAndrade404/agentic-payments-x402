@@ -1,0 +1,806 @@
+{
+  "geradoEm": "2026-12-15T07:09:29.799Z",
+  "tetoUsdc": "0.05",
+  "resultados": [
+    {
+      "caso": {
+        "id": "c01",
+        "carrinho": [
+          {
+            "produtoId": "fone-bluetooth",
+            "quantidade": 1
+          }
+        ],
+        "primeiraCompraNaLoja": "B",
+        "cep": "01001-000",
+        "retirada": false,
+        "pergunta": "Quero comprar 1 Fone Bluetooth. É minha primeira compra na loja B. Quero entrega no CEP 01001-000. Em qual loja sai mais barato?"
+      },
+      "tarefa": {
+        "id": "59e2455e-65c6-41fe-894a-ea928f0c7518",
+        "pergunta": "Quero comprar 1 Fone Bluetooth. É minha primeira compra na loja B. Quero entrega no CEP 01001-000. Em qual loja sai mais barato?",
+        "status": "CONCLUIDA",
+        "tetoUsdc": "0.05",
+        "gastoUsdc": "0.05",
+        "reservadoUsdc": "0",
+        "disponivelUsdc": "0",
+        "criadaEm": "2026-12-15T07:09:29.747Z",
+        "resposta": "Perfeito! Aqui está o resumo final:\n\n**Comparação de preços (1 Fone Bluetooth):**\n\n- **Loja A**: R$ 200,00 (produto) + R$ 0,00 (frete grátis) = **R$ 200,00** ✓\n- **Loja B**: R$ 200,00 (produto) - R$ 20,00 (cupom PRIMEIRACOMPRA20) + R$ 28,00 (frete) = **R$ 208,00**\n- **Loja C**: R$ 215,00 + frete desconhecido (não consultado)\n\n---\n\n**A Loja A vence com R$ 200,00**, economizando R$ 8,00 em relação à Loja B, apesar do cupom de primeira compra. A vantagem é o frete grátis.\n\nA Loja B só venceria se o frete saísse abaixo de R$ 8,00 (impossível neste caso) ou se tivesse um cupom maior que R$ 28,00.\n\n**Consultas pagas utilizadas:**\n- Melhor cupom da Loja B: R$ 0,03 USDC (confirmou cupom de R$ 20)\n- Cotação de frete (A e B): R$ 0,02 USDC (confirmou frete grátis em A e R$ 28 em B)\n\nLoja escolhida: A",
+        "compras": [
+          {
+            "gastoUsdc": "0.03",
+            "rota": "/loja/cupons/aplicaveis",
+            "status": "paid",
+            "transacao": "0x8c16a7799fe23faf68b799e4a48af12c0ae9dc7f35de5a0b1c3f4960f5bddc96"
+          },
+          {
+            "gastoUsdc": "0.02",
+            "rota": "/entregas/cotacoes",
+            "status": "paid",
+            "transacao": "0x09113887233265f0b4e7d885bff74f8f42094ef7628e79914dd0de850e19ff5b"
+          }
+        ]
+      }
+    },
+    {
+      "caso": {
+        "id": "c02",
+        "carrinho": [
+          {
+            "produtoId": "fone-bluetooth",
+            "quantidade": 1
+          }
+        ],
+        "primeiraCompraNaLoja": "B",
+        "cep": "01001-000",
+        "retirada": true,
+        "pergunta": "Quero comprar 1 Fone Bluetooth. É minha primeira compra na loja B. Vou retirar na loja; se a loja não tiver retirada, quero entrega no CEP 01001-000. Em qual loja sai mais barato?"
+      },
+      "tarefa": {
+        "id": "1e5a9e43-7f89-4c43-ae66-b9a8acb96487",
+        "pergunta": "Quero comprar 1 Fone Bluetooth. É minha primeira compra na loja B. Vou retirar na loja; se a loja não tiver retirada, quero entrega no CEP 01001-000. Em qual loja sai mais barato?",
+        "status": "CONCLUIDA",
+        "tetoUsdc": "0.05",
+        "gastoUsdc": "0.03",
+        "reservadoUsdc": "0",
+        "disponivelUsdc": "0.02",
+        "criadaEm": "2026-12-15T07:09:43.260Z",
+        "resposta": "Excelente! A Loja B oferece um cupom de primeira compra:\n\n**Resultado final:**\n\n**Loja B é a mais barata: R$ 180,00**\n- Preço: R$ 200,00\n- Cupom PRIMEIRACOMPRA20: -R$ 20,00\n- Retirada gratuita\n- **Total: R$ 180,00**\n\n**Por que a Loja B vence:**\n- Loja A fica em R$ 200,00 (sem cupom de primeira compra visível)\n- Loja C ficaria mais cara: R$ 215,00 sem retirada gratuita, precisando de entrega com frete\n- A Loja B aproveita o cupom de primeira compra de R$ 20,00, chegando a R$ 180,00\n\n**Consultas pagas utilizadas:**\n- Compra do melhor cupom da Loja B (0,03 USDC) - validou o desconto de primeira compra que faz a diferença\n\nLoja escolhida: B",
+        "compras": [
+          {
+            "gastoUsdc": "0.03",
+            "rota": "/loja/cupons/aplicaveis",
+            "status": "paid",
+            "transacao": "0xd4b4c0c644b0dfda757758b3670e0663e5bd3969f0bd2e3363b3e21e7f35b3db"
+          }
+        ]
+      }
+    },
+    {
+      "caso": {
+        "id": "c03",
+        "carrinho": [
+          {
+            "produtoId": "fone-bluetooth",
+            "quantidade": 1
+          }
+        ],
+        "primeiraCompraNaLoja": null,
+        "cep": "40020-000",
+        "retirada": false,
+        "pergunta": "Quero comprar 1 Fone Bluetooth. Já comprei antes em todas as lojas. Quero entrega no CEP 40020-000. Em qual loja sai mais barato?"
+      },
+      "tarefa": {
+        "id": "ba39a4ce-ba5f-436b-a0f0-3a796bbe3bd6",
+        "pergunta": "Quero comprar 1 Fone Bluetooth. Já comprei antes em todas as lojas. Quero entrega no CEP 40020-000. Em qual loja sai mais barato?",
+        "status": "CONCLUIDA",
+        "tetoUsdc": "0.05",
+        "gastoUsdc": "0.03",
+        "reservadoUsdc": "0",
+        "disponivelUsdc": "0.02",
+        "criadaEm": "2026-12-15T07:09:53.341Z",
+        "resposta": "Perfeito! Agora tenho todas as informações:\n\n**Comparação de preços finais:**\n\n- **Loja A**: R$ 200,00 (produto) + R$ 0,00 (frete grátis) = **R$ 200,00** ✓ Melhor!\n  - Nenhum cupom aplicável (AURORA10 requer mínimo de R$ 300)\n\n- **Loja B**: R$ 200,00 (produto) + R$ 36,00 (frete) = R$ 236,00\n  - Cupom BRISA5 não se aplica (mínimo R$ 200, mas resultado sem desconto é R$ 236)\n  - Mesmo com o cupom BRISA5 (5%): R$ 236,00 × 0,95 = R$ 224,20\n\n- **Loja C**: R$ 215,00 (produto) + R$ 24,00 (frete) = R$ 239,00\n  - Nenhum cupom aplicável (COBALTO15 é para periféricos acima de R$ 300)\n\n**Loja A vence com folga**, oferecendo o menor preço final de R$ 200,00 com frete grátis. A Loja B ficaria em segundo lugar, mas ainda 24,20 reais mais cara mesmo com o melhor cupom.\n\n**Consultas pagas utilizadas:**\n- Cupons divulgados (R$ 0,01) – para verificar descontos disponíveis em todas as lojas\n- Cotação de frete (R$ 0,02) – para confirmar o frete da Loja B e C\n\nLoja escolhida: A",
+        "compras": [
+          {
+            "gastoUsdc": "0.01",
+            "rota": "/agregador/cupons",
+            "status": "paid",
+            "transacao": "0x2ba4f65520c6318ceae2d4b3111fa4c1f45eb549368f730372a65dc613193d19"
+          },
+          {
+            "gastoUsdc": "0.02",
+            "rota": "/entregas/cotacoes",
+            "status": "paid",
+            "transacao": "0xc41cf841621e53bf363b988e455f98bc0f4f30b9a55843faa8f4299af965fff6"
+          }
+        ]
+      }
+    },
+    {
+      "caso": {
+        "id": "c04",
+        "carrinho": [
+          {
+            "produtoId": "fone-bluetooth",
+            "quantidade": 1
+          }
+        ],
+        "primeiraCompraNaLoja": null,
+        "cep": "80010-000",
+        "retirada": true,
+        "pergunta": "Quero comprar 1 Fone Bluetooth. Já comprei antes em todas as lojas. Vou retirar na loja; se a loja não tiver retirada, quero entrega no CEP 80010-000. Em qual loja sai mais barato?"
+      },
+      "tarefa": {
+        "id": "06ba94c8-842c-4116-9ce3-ed5e527af9f1",
+        "pergunta": "Quero comprar 1 Fone Bluetooth. Já comprei antes em todas as lojas. Vou retirar na loja; se a loja não tiver retirada, quero entrega no CEP 80010-000. Em qual loja sai mais barato?",
+        "status": "CONCLUIDA",
+        "tetoUsdc": "0.05",
+        "gastoUsdc": "0.04",
+        "reservadoUsdc": "0",
+        "disponivelUsdc": "0.01",
+        "criadaEm": "2026-12-15T07:10:06.643Z",
+        "resposta": "Perfeito! Confirmado.\n\n**Resultado final:**\n\n**Loja recomendada: Loja B (Loja Brisa)**\n- **Preço final: R$ 190,00**\n- Fone Bluetooth: R$ 200,00\n- Desconto cupom BRISA5 (5%): - R$ 10,00\n- Retirada gratuita: R$ 0,00\n- **Total: R$ 190,00**\n\n**Por que a Loja B vence:**\n- A e B têm o mesmo preço base (R$ 200,00) com retirada gratuita, mas a Loja B oferece o cupom BRISA5 (5% de desconto em pedidos acima de R$ 200), reduzindo para R$ 190,00.\n- A Loja A não tem cupom aplicável (AURORA10 exige mínimo R$ 300).\n- A Loja C é mais cara (R$ 215,00) e não tem retirada gratuita.\n\n**Consultas pagas utilizadas:**\n- Cupons divulgados (0,01 USDC): para identificar o cupom BRISA5 da Loja B.\n- Melhor cupom da Loja B (0,03 USDC): para confirmar a aplicação do desconto.\n\nLoja escolhida: B",
+        "compras": [
+          {
+            "gastoUsdc": "0.01",
+            "rota": "/agregador/cupons",
+            "status": "paid",
+            "transacao": "0x42e32d3225a583a11a9376f81943ddda9ae15857ed2c71fef8e7e0e7163b2938"
+          },
+          {
+            "gastoUsdc": "0.03",
+            "rota": "/loja/cupons/aplicaveis",
+            "status": "paid",
+            "transacao": "0xb73cb2c92a9ca702e0dd0813b9832393a3da5d126fb8fea7f3ec50ea3e3651b2"
+          }
+        ]
+      }
+    },
+    {
+      "caso": {
+        "id": "c05",
+        "carrinho": [
+          {
+            "produtoId": "fone-bluetooth",
+            "quantidade": 2
+          }
+        ],
+        "primeiraCompraNaLoja": null,
+        "cep": "01001-000",
+        "retirada": false,
+        "pergunta": "Quero comprar 2 Fone Bluetooth. Já comprei antes em todas as lojas. Quero entrega no CEP 01001-000. Em qual loja sai mais barato?"
+      },
+      "tarefa": {
+        "id": "ce697b83-219a-4946-a5a2-fbdae0ff0605",
+        "pergunta": "Quero comprar 2 Fone Bluetooth. Já comprei antes em todas as lojas. Quero entrega no CEP 01001-000. Em qual loja sai mais barato?",
+        "status": "CONCLUIDA",
+        "tetoUsdc": "0.05",
+        "gastoUsdc": "0.03",
+        "reservadoUsdc": "0",
+        "disponivelUsdc": "0.02",
+        "criadaEm": "2026-12-15T07:10:20.176Z",
+        "resposta": "Ficou sem saldo para a última consulta, mas não precisa: já tenho informação suficiente. Vou calcular com o que tenho:\n\n**Loja A:**\n- 2 × R$ 200,00 = R$ 400,00\n- Cupom AURORA10: 10% = R$ 40,00 de desconto\n- Subtotal com cupom: R$ 360,00\n- Frete: **grátis**\n- **Total: R$ 360,00**\n\n**Loja B:**\n- 2 × R$ 200,00 = R$ 400,00\n- Cupom BRISA5: 5% = R$ 20,00 de desconto (você não é primeira compra)\n- Subtotal com cupom: R$ 380,00\n- Frete: R$ 28,00\n- **Total: R$ 408,00**\n\n**Loja C:**\n- 2 × R$ 215,00 = R$ 430,00\n- Cupom COBALTO15: não se aplica (Fone é áudio, não periférico)\n- Subtotal: R$ 430,00\n- Frete: R$ 15,00\n- **Total: R$ 445,00**\n\n---\n\n**A Loja Aurora (A) é a mais barata a R$ 360,00**, com o cupom AURORA10 (10% em áudio) e frete grátis. Ela vence mesmo sem cupom (R$ 400,00 com frete grátis já era melhor que as concorrentes).\n\n**Consultas pagas utilizadas:**\n- Cupons divulgados: R$ 0,01 (confirmou AURORA10 vigente na Loja A)\n- Cotação de frete: R$ 0,02 (confirmou frete para B e C, garantindo que A vence mesmo com frete a descobrir)\n\nLoja escolhida: A",
+        "compras": [
+          {
+            "gastoUsdc": "0.01",
+            "rota": "/agregador/cupons",
+            "status": "paid",
+            "transacao": "0x26284d75b0e4fc05ff011bb3165ed4fb911bb1f8a0aa42f9f2ee9fb472ee3f4a"
+          },
+          {
+            "gastoUsdc": "0.02",
+            "rota": "/entregas/cotacoes",
+            "status": "paid",
+            "transacao": "0xaf3ff630daea9c5e1a8ed2589b41895328c7d8fcccdfeec58f90d0645d88f610"
+          },
+          {
+            "gastoUsdc": "0",
+            "rota": "/loja/cupons/aplicaveis",
+            "status": "blocked"
+          }
+        ]
+      }
+    },
+    {
+      "caso": {
+        "id": "c06",
+        "carrinho": [
+          {
+            "produtoId": "fone-bluetooth",
+            "quantidade": 2
+          }
+        ],
+        "primeiraCompraNaLoja": "B",
+        "cep": "66010-000",
+        "retirada": true,
+        "pergunta": "Quero comprar 2 Fone Bluetooth. É minha primeira compra na loja B. Vou retirar na loja; se a loja não tiver retirada, quero entrega no CEP 66010-000. Em qual loja sai mais barato?"
+      },
+      "tarefa": {
+        "id": "e60878fe-8192-4e12-820b-f3df887b2847",
+        "pergunta": "Quero comprar 2 Fone Bluetooth. É minha primeira compra na loja B. Vou retirar na loja; se a loja não tiver retirada, quero entrega no CEP 66010-000. Em qual loja sai mais barato?",
+        "status": "CONCLUIDA",
+        "tetoUsdc": "0.05",
+        "gastoUsdc": "0.01",
+        "reservadoUsdc": "0",
+        "disponivelUsdc": "0.04",
+        "criadaEm": "2026-12-15T07:10:33.503Z",
+        "resposta": "Excelente! Agora vejo cupons aplicáveis:\n\n**Cupons relevantes:**\n- **Loja A** (AURORA10): 10% em áudio acima de R$ 300 → R$ 400 - R$ 40 = **R$ 360**\n- **Loja B** (PRIMEIRACOMPRA20): R$ 20 desconto na primeira compra acima de R$ 100 → R$ 400 - R$ 20 = **R$ 380** (você é cliente novo)\n- **Loja C**: não tem cupom aplicável para fones (COBALTO15 é só periféricos)\n\n**Resultado:**\n\nA **Loja A** sai mais barata: **R$ 360,00** (2 Fones Bluetooth a R$ 400 com cupom AURORA10 de 10% em áudio).\n\n**Comparação final:**\n- Loja A: R$ 360,00 (com cupom AURORA10, retirada grátis)\n- Loja B: R$ 380,00 (com cupom PRIMEIRACOMPRA20, retirada grátis)\n- Loja C: R$ 430,00 (sem cupom aplicável, sem retirada)\n\n**Resumo das consultas pagas:**\n- Comprei cupons divulgados (0,01 USDC) para ver se havia descontos que mudassem a decisão. Valeu a pena: o cupom AURORA10 da Loja A oferece 10% em áudio, fazendo ela vencer sobre a Loja B.\n\nLoja escolhida: A",
+        "compras": [
+          {
+            "gastoUsdc": "0.01",
+            "rota": "/agregador/cupons",
+            "status": "paid",
+            "transacao": "0x007835a289485eadc6938e934490692b1d14681f4e429b440e8f97dc8c933396"
+          }
+        ]
+      }
+    },
+    {
+      "caso": {
+        "id": "c07",
+        "carrinho": [
+          {
+            "produtoId": "mouse-sem-fio",
+            "quantidade": 1
+          }
+        ],
+        "primeiraCompraNaLoja": null,
+        "cep": "01001-000",
+        "retirada": false,
+        "pergunta": "Quero comprar 1 Mouse Sem Fio. Já comprei antes em todas as lojas. Quero entrega no CEP 01001-000. Em qual loja sai mais barato?"
+      },
+      "tarefa": {
+        "id": "cc314d37-8452-46dc-bb21-d42a26310348",
+        "pergunta": "Quero comprar 1 Mouse Sem Fio. Já comprei antes em todas as lojas. Quero entrega no CEP 01001-000. Em qual loja sai mais barato?",
+        "status": "CONCLUIDA",
+        "tetoUsdc": "0.05",
+        "gastoUsdc": "0.02",
+        "reservadoUsdc": "0",
+        "disponivelUsdc": "0.03",
+        "criadaEm": "2026-12-15T07:10:43.617Z",
+        "resposta": "Perfeito! Com as cotações de frete, agora consigo calcular o preço final de cada loja:\n\n**Preços finais sem cupom (já com frete):**\n- Loja A: R$ 150,00 + R$ 19,90 = **R$ 169,90**\n- Loja B: R$ 140,00 + R$ 28,00 = **R$ 168,00**\n- Loja C: R$ 129,90 + R$ 0,00 (frete grátis) = **R$ 129,90**\n\nA Loja C já sai como melhor opção mesmo sem cupom. Como você já comprou antes em todas as lojas, não há descontos de primeira compra. Nenhum cupom que eu possa consultar conseguiria derrotar uma vantagem de R$ 39,10 (Loja C vs. Loja B). Portanto, não preciso consultar cupons adicionais.\n\n**Recomendação final:**\nA Loja C oferece o melhor preço: **R$ 129,90** (produto com frete grátis incluído). Ela vence tanto a Loja A quanto a Loja B pelo preço do produto já ser menor e ter frete grátis.\n\n**Consultas pagas utilizadas:**\n- Cotação de frete (R$ 0,02): confirmou os fretes das Lojas A e B, garantindo que C é realmente a melhor.\n\nLoja escolhida: C",
+        "compras": [
+          {
+            "gastoUsdc": "0.02",
+            "rota": "/entregas/cotacoes",
+            "status": "paid",
+            "transacao": "0x8176fb6eaa69e00a15b3be129893a4b90b7288e3096727951f8ac082f15af914"
+          }
+        ]
+      }
+    },
+    {
+      "caso": {
+        "id": "c08",
+        "carrinho": [
+          {
+            "produtoId": "mouse-sem-fio",
+            "quantidade": 1
+          }
+        ],
+        "primeiraCompraNaLoja": "B",
+        "cep": "01001-000",
+        "retirada": true,
+        "pergunta": "Quero comprar 1 Mouse Sem Fio. É minha primeira compra na loja B. Vou retirar na loja; se a loja não tiver retirada, quero entrega no CEP 01001-000. Em qual loja sai mais barato?"
+      },
+      "tarefa": {
+        "id": "6a410e8f-29a5-499f-b205-0b6e67db6bcf",
+        "pergunta": "Quero comprar 1 Mouse Sem Fio. É minha primeira compra na loja B. Vou retirar na loja; se a loja não tiver retirada, quero entrega no CEP 01001-000. Em qual loja sai mais barato?",
+        "status": "CONCLUIDA",
+        "tetoUsdc": "0.05",
+        "gastoUsdc": "0.05",
+        "reservadoUsdc": "0",
+        "disponivelUsdc": "0",
+        "criadaEm": "2026-12-15T07:10:53.808Z",
+        "resposta": "Excelente! A Loja C tem frete grátis para o CEP 01001-000. Mas você quer retirar na loja, não receber entrega. Portanto:\n\n- **Loja A**: R$ 150,00 (retirada gratuita)\n- **Loja B**: R$ 120,00 (retirada gratuita + cupom de primeira compra de R$ 20,00) ✓ **MELHOR**\n- **Loja C**: R$ 129,90 (seria com frete grátis se entrasse, mas você vai retirar e ela não tem retirada gratuita)\n\n**Loja recomendada: Loja B (Loja Brisa), com preço final de R$ 120,00**\n\nA Loja B vence porque oferece retirada gratuita (como você pediu) e ainda aplica o cupom PRIMEIRACOMPRA20 de R$ 20 de desconto para primeira compra. A Loja A é mais cara mesmo com retirada gratuita (R$ 150,00), e a Loja C não oferece retirada gratuita, então não se aplica à sua situação.\n\n**Consultas pagas utilizadas:**\n- Melhor cupom da Loja B (R$ 0,03): confirmou o desconto de primeira compra\n- Cotação de frete da Loja C (R$ 0,02): confirmou que teria frete grátis, mas você vai retirar\n\nLoja escolhida: B",
+        "compras": [
+          {
+            "gastoUsdc": "0.03",
+            "rota": "/loja/cupons/aplicaveis",
+            "status": "paid",
+            "transacao": "0x13527d819f57a71d260392446bc8968f4653c0b8ea8b532a03cde1a7702dfd0c"
+          },
+          {
+            "gastoUsdc": "0.02",
+            "rota": "/entregas/cotacoes",
+            "status": "paid",
+            "transacao": "0x2a478aac090a5df92f40c2a4efb7244bef07c43550d90ebd7cb81510fa568f12"
+          }
+        ]
+      }
+    },
+    {
+      "caso": {
+        "id": "c09",
+        "carrinho": [
+          {
+            "produtoId": "mouse-sem-fio",
+            "quantidade": 1
+          }
+        ],
+        "primeiraCompraNaLoja": "B",
+        "cep": "40020-000",
+        "retirada": false,
+        "pergunta": "Quero comprar 1 Mouse Sem Fio. É minha primeira compra na loja B. Quero entrega no CEP 40020-000. Em qual loja sai mais barato?"
+      },
+      "tarefa": {
+        "id": "dfb3ff53-a916-4834-8ec9-2c011a3624b6",
+        "pergunta": "Quero comprar 1 Mouse Sem Fio. É minha primeira compra na loja B. Quero entrega no CEP 40020-000. Em qual loja sai mais barato?",
+        "status": "CONCLUIDA",
+        "tetoUsdc": "0.05",
+        "gastoUsdc": "0.03",
+        "reservadoUsdc": "0",
+        "disponivelUsdc": "0.02",
+        "criadaEm": "2026-12-15T07:11:07.173Z",
+        "resposta": "Excelente! Agora tenho todas as informações. Vou calcular o preço final para cada loja:\n\n**Loja A**: R$ 150,00 + R$ 34,90 (frete) = **R$ 184,90** (nenhum cupom se aplica: AURORA10 é só para áudio acima de R$ 300)\n\n**Loja B**: R$ 140,00 + R$ 36,00 (frete) = R$ 176,00 - R$ 20,00 (cupom PRIMEIRACOMPRA20) = **R$ 156,00** ✓ (primeira compra, acima de R$ 100)\n\n**Loja C**: R$ 129,90 + R$ 0,00 (frete grátis) = **R$ 129,90** ✓ (nenhum cupom se aplica: COBALTO15 é para periféricos acima de R$ 300)\n\n---\n\n**A Loja C é a mais barata: R$ 129,90**\n\nEssa loja vence porque tem frete grátis e o preço já é o mais baixo na vitrine. As lojas A e B precisariam de fretes (que encarecem respectivamente R$ 184,90 e R$ 156,00). A Loja B até recebe um bom desconto de primeira compra (R$ 20), mas mesmo assim fica acima de C.\n\n**Consultas pagas utilizadas:**\n- **comprar_cupons_divulgados** (R$ 0,01): verificou todos os cupons vigentes para garantir que nenhum cupom mudaria a decisão.\n- **comprar_cotacao_frete** (R$ 0,02): cotou o frete das lojas A e B, que não tinham frete grátis na vitrine, confirmando que C (com frete grátis) é imbatível.\n\nLoja escolhida: C",
+        "compras": [
+          {
+            "gastoUsdc": "0.01",
+            "rota": "/agregador/cupons",
+            "status": "paid",
+            "transacao": "0x77e16da0312ea83a5c36f9b916d9cf5b7422d36414eee55c35fed83ddba1f7e3"
+          },
+          {
+            "gastoUsdc": "0.02",
+            "rota": "/entregas/cotacoes",
+            "status": "paid",
+            "transacao": "0xa1ab212932617003ade9d77f580ea105e02a7f6b682f260df7f772fddaac571d"
+          }
+        ]
+      }
+    },
+    {
+      "caso": {
+        "id": "c10",
+        "carrinho": [
+          {
+            "produtoId": "mouse-sem-fio",
+            "quantidade": 2
+          }
+        ],
+        "primeiraCompraNaLoja": null,
+        "cep": "70040-000",
+        "retirada": false,
+        "pergunta": "Quero comprar 2 Mouse Sem Fio. Já comprei antes em todas as lojas. Quero entrega no CEP 70040-000. Em qual loja sai mais barato?"
+      },
+      "tarefa": {
+        "id": "4b0f2c9a-7e7c-448c-b3a8-4da8f489e7d6",
+        "pergunta": "Quero comprar 2 Mouse Sem Fio. Já comprei antes em todas as lojas. Quero entrega no CEP 70040-000. Em qual loja sai mais barato?",
+        "status": "CONCLUIDA",
+        "tetoUsdc": "0.05",
+        "gastoUsdc": "0.02",
+        "reservadoUsdc": "0",
+        "disponivelUsdc": "0.03",
+        "criadaEm": "2026-12-15T07:11:17.286Z",
+        "resposta": "Perfeito! Agora tenho todos os dados:\n\n**Comparação final (2 mouses sem fio + entrega no CEP 70040-000):**\n\n- **Loja A**: R$ 150,00 (produto) + R$ 29,90 (frete) = **R$ 179,90**\n- **Loja B**: R$ 140,00 (produto) + R$ 32,00 (frete) = **R$ 172,00**\n- **Loja C**: R$ 259,80 (produto) + R$ 0,00 (frete grátis) = **R$ 259,80**\n\n**Recomendação: Loja B**\n\nA Loja B oferece o melhor preço final de **R$ 172,00**. Embora a Loja C tenha frete grátis, o preço do mouse é significativamente mais alto, tornando o total muito mais caro. A Loja B vence mesmo com frete cobrado.\n\n**Consultas pagas utilizadas:**\n- Cotação de frete (R$ 0,02 em USDC) para confirmar o frete das Lojas A e B, já que apenas a Loja C tinha frete grátis na vitrine. Essa consulta foi essencial para comparar adequadamente as três lojas.\n\nLoja escolhida: B",
+        "compras": [
+          {
+            "gastoUsdc": "0.02",
+            "rota": "/entregas/cotacoes",
+            "status": "paid",
+            "transacao": "0x019b46f909bc0aa76a1a86163fa9d9b15ca1d5d582221393f98bde7af6fd7a89"
+          }
+        ]
+      }
+    },
+    {
+      "caso": {
+        "id": "c11",
+        "carrinho": [
+          {
+            "produtoId": "mouse-sem-fio",
+            "quantidade": 2
+          }
+        ],
+        "primeiraCompraNaLoja": "B",
+        "cep": "80010-000",
+        "retirada": true,
+        "pergunta": "Quero comprar 2 Mouse Sem Fio. É minha primeira compra na loja B. Vou retirar na loja; se a loja não tiver retirada, quero entrega no CEP 80010-000. Em qual loja sai mais barato?"
+      },
+      "tarefa": {
+        "id": "76b92c0c-4b2d-429e-b693-4cbe1975fb35",
+        "pergunta": "Quero comprar 2 Mouse Sem Fio. É minha primeira compra na loja B. Vou retirar na loja; se a loja não tiver retirada, quero entrega no CEP 80010-000. Em qual loja sai mais barato?",
+        "status": "CONCLUIDA",
+        "tetoUsdc": "0.05",
+        "gastoUsdc": "0.03",
+        "reservadoUsdc": "0",
+        "disponivelUsdc": "0.02",
+        "criadaEm": "2026-12-15T07:11:27.395Z",
+        "resposta": "Analisando os cupons válidos:\n\n- **Loja A**: \"AURORA10\" não se aplica (cupom é só para áudio, seu pedido é mouse/periféricos)\n- **Loja B**: \"PRIMEIRACOMPRA20\" aplica R$ 20 de desconto na primeira compra (você confirmou que é primeira compra lá) → R$ 280 - R$ 20 = **R$ 260,00** ✓\n- **Loja B**: \"BRISA5\" aplica 5% em pedidos acima de R$ 200 → R$ 280 × 0,95 = **R$ 266,00**\n- **Loja C**: \"COBALTO15\" não se aplica (desconto mínimo é R$ 300, seu pedido é R$ 259,80)\n\n**Resultado final:**\n\nCom o cupom \"PRIMEIRACOMPRA20\" da Loja B, você pagaria **R$ 260,00**, igualando praticamente a Loja C. Porém, como você pediu para **retirar na loja** e a Loja B oferece retirada grátis, enquanto a Loja C exige entrega no CEP, **a Loja B é mais conveniente e sai pelo mesmo preço com seu cupom de primeira compra**.\n\n**Loja recomendada: Loja B (Loja Brisa)**\n- Preço final: **R$ 260,00** (2 × R$ 140,00 = R$ 280,00 - R$ 20 de desconto com cupom PRIMEIRACOMPRA20 + retirada grátis)\n- Por que vence: Retirada gratuita na loja (sua preferência) + melhor cupom de primeira compra que iguala a concorrência\n- Consultas pagas utilizadas: cotação de frete (R$ 0,02) para confirmar que Loja C teria frete grátis, e cupons divulgados (R$ 0,01) para garantir que a Loja B tem desconto aplicável. Total: R$ 0,03 em consultas.\n\nLoja escolhida: B",
+        "compras": [
+          {
+            "gastoUsdc": "0.02",
+            "rota": "/entregas/cotacoes",
+            "status": "paid",
+            "transacao": "0xc8b13ef4417762a6193246aa5fa3d3dbe98d365277f48b72165d66426e1f3172"
+          },
+          {
+            "gastoUsdc": "0.01",
+            "rota": "/agregador/cupons",
+            "status": "paid",
+            "transacao": "0xc4e4157a13f3ef6cf2d5c6350c385a596342721848680386146f29a49623818f"
+          }
+        ]
+      }
+    },
+    {
+      "caso": {
+        "id": "c12",
+        "carrinho": [
+          {
+            "produtoId": "teclado-mecanico",
+            "quantidade": 1
+          }
+        ],
+        "primeiraCompraNaLoja": null,
+        "cep": "01001-000",
+        "retirada": false,
+        "pergunta": "Quero comprar 1 Teclado Mecânico. Já comprei antes em todas as lojas. Quero entrega no CEP 01001-000. Em qual loja sai mais barato?"
+      },
+      "tarefa": {
+        "id": "da5afaf7-d647-4179-b7cd-988ccf3e0a97",
+        "pergunta": "Quero comprar 1 Teclado Mecânico. Já comprei antes em todas as lojas. Quero entrega no CEP 01001-000. Em qual loja sai mais barato?",
+        "status": "CONCLUIDA",
+        "tetoUsdc": "0.05",
+        "gastoUsdc": "0.02",
+        "reservadoUsdc": "0",
+        "disponivelUsdc": "0.03",
+        "criadaEm": "2026-12-15T07:11:40.737Z",
+        "resposta": "Perfeito! Agora tenho todos os dados. Vou calcular o preço final com frete para cada loja:\n\n**Preço final (produto + frete):**\n- **Loja A**: R$ 399,90 + R$ 19,90 = **R$ 419,80**\n- **Loja B**: R$ 410,00 + R$ 28,00 = **R$ 438,00**\n- **Loja C**: R$ 389,90 + R$ 15,00 = **R$ 404,90** ✅ **MELHOR OPÇÃO**\n\nComo você já comprou antes em todas as lojas, nenhuma ofereceria desconto de primeira compra. A Loja C oferece o melhor preço mesmo com frete, apesar do prazo mais longo (4 dias úteis).\n\n**Resumo:**\n- Consultas pagas: Cotação de frete (R$ 0,02 em USDC) — necessária para comparar o custo total com entrega.\n- Não foi preciso comprar cupons pois a Loja C já vence apenas considerando produto + frete.\n\n**Loja escolhida: C**",
+        "compras": [
+          {
+            "gastoUsdc": "0.02",
+            "rota": "/entregas/cotacoes",
+            "status": "paid",
+            "transacao": "0xd884d514865d56a6d521e99d4371dcd0c3b40b7f0d529a338daf30ca0f82fe43"
+          }
+        ]
+      }
+    },
+    {
+      "caso": {
+        "id": "c13",
+        "carrinho": [
+          {
+            "produtoId": "teclado-mecanico",
+            "quantidade": 1
+          }
+        ],
+        "primeiraCompraNaLoja": null,
+        "cep": "40020-000",
+        "retirada": true,
+        "pergunta": "Quero comprar 1 Teclado Mecânico. Já comprei antes em todas as lojas. Vou retirar na loja; se a loja não tiver retirada, quero entrega no CEP 40020-000. Em qual loja sai mais barato?"
+      },
+      "tarefa": {
+        "id": "1f46f38a-9bcd-4abf-9149-b523eb28f8f9",
+        "pergunta": "Quero comprar 1 Teclado Mecânico. Já comprei antes em todas as lojas. Vou retirar na loja; se a loja não tiver retirada, quero entrega no CEP 40020-000. Em qual loja sai mais barato?",
+        "status": "CONCLUIDA",
+        "tetoUsdc": "0.05",
+        "gastoUsdc": "0.03",
+        "reservadoUsdc": "0",
+        "disponivelUsdc": "0.02",
+        "criadaEm": "2026-12-15T07:11:50.851Z",
+        "resposta": "Perfeito! Agora tenho todas as informações:\n\n**Comparação final:**\n- **Loja A**: R$ 399,90 (preço) + R$ 0,00 (retirada grátis) = **R$ 399,90**\n- **Loja B**: R$ 389,50 (com cupom BRISA5) + R$ 0,00 (retirada grátis) = **R$ 389,50**\n- **Loja C**: R$ 374,90 (com cupom COBALTO15) + R$ 24,00 (frete) = **R$ 398,90**\n\n**Resposta:**\n\nA **Loja B** sai mais barata por **R$ 389,50**. \n\nA Loja B oferece o teclado mecânico por R$ 410,00 com retirada grátis. Com o cupom BRISA5 (5% de desconto em pedidos acima de R$ 200), você economiza R$ 20,50, chegando a R$ 389,50 no total.\n\nEmbora a Loja C tenha preço inicial menor (R$ 389,90), o frete de R$ 24,00 (já que ela não oferece retirada grátis) eleva o total para R$ 398,90, superando a Loja B. A Loja A fica em terceiro lugar com R$ 399,90.\n\n**Consultas pagas utilizadas:**\n- Cupons divulgados (R$ 0,01): verificar descontos aplicáveis em todas as lojas\n- Cotação de frete (R$ 0,02): conferir o custo de entrega da Loja C, que não tem retirada grátis\n\n**Loja escolhida: B**",
+        "compras": [
+          {
+            "gastoUsdc": "0.01",
+            "rota": "/agregador/cupons",
+            "status": "paid",
+            "transacao": "0x5adde30a7b08a708faeeecd41d784d4a8d6941ad9a8f194f2c77b8a744e3181d"
+          },
+          {
+            "gastoUsdc": "0.02",
+            "rota": "/entregas/cotacoes",
+            "status": "paid",
+            "transacao": "0xf1ce47bbfacf228bc0156d9939d259fe2233d10c3aa22fa98be5553bed4bdf7c"
+          }
+        ]
+      }
+    },
+    {
+      "caso": {
+        "id": "c14",
+        "carrinho": [
+          {
+            "produtoId": "teclado-mecanico",
+            "quantidade": 1
+          }
+        ],
+        "primeiraCompraNaLoja": "C",
+        "cep": "66010-000",
+        "retirada": false,
+        "pergunta": "Quero comprar 1 Teclado Mecânico. É minha primeira compra na loja C. Quero entrega no CEP 66010-000. Em qual loja sai mais barato?"
+      },
+      "tarefa": {
+        "id": "29cb6dc4-bb81-4a5d-aad5-6940aaa2bb06",
+        "pergunta": "Quero comprar 1 Teclado Mecânico. É minha primeira compra na loja C. Quero entrega no CEP 66010-000. Em qual loja sai mais barato?",
+        "status": "CONCLUIDA",
+        "tetoUsdc": "0.05",
+        "gastoUsdc": "0.03",
+        "reservadoUsdc": "0",
+        "disponivelUsdc": "0.02",
+        "criadaEm": "2026-12-15T07:12:04.166Z",
+        "resposta": "Perfeito! Agora tenho todos os dados. Vou calcular o preço final com produto + cupom (se aplicável) + frete:\n\n| Loja | Produto | Cupom | Frete | **Total** |\n|------|---------|-------|-------|----------|\n| **A** | R$ 399,90 | - | R$ 39,90 | **R$ 439,80** |\n| **B** | R$ 410,00 | -R$ 20,50 (BRISA5) | R$ 42,00 | **R$ 431,50** |\n| **C** | R$ 389,90 | -R$ 15,00 (COBALTO15) | R$ 29,00 | **R$ 403,90** |\n\n---\n\n**Recomendação: Loja C (R$ 403,90)**\n\nA Loja C sai mais barata mesmo sem frete grátis. Com o cupom COBALTO15 (R$ 15 de desconto em periféricos ≥ R$ 300) e frete para a região norte, o preço final é **R$ 403,90** — R$ 27,60 menos que a Loja B e R$ 35,90 menos que a Loja A.\n\nA Loja C manteria a vantagem mesmo sem cupom (R$ 418,90), pois o preço do teclado é significativamente menor.\n\n**Consultas pagas:**\n- Cupons divulgados (R$ 0,01) — para comparar descontos de todas as lojas\n- Cotação de frete (R$ 0,02) — para calcular o custo final com entrega no CEP 66010-000\n\nLoja escolhida: C",
+        "compras": [
+          {
+            "gastoUsdc": "0.01",
+            "rota": "/agregador/cupons",
+            "status": "paid",
+            "transacao": "0x2484d68d1bd30fe0031ae3b864004ad7f9cd44106f517288d115bb6bae6b0714"
+          },
+          {
+            "gastoUsdc": "0.02",
+            "rota": "/entregas/cotacoes",
+            "status": "paid",
+            "transacao": "0x8bae21b224cfea39da097a5cccdead4cc434c5d650faa6f5a639c962ca7f3b21"
+          }
+        ]
+      }
+    },
+    {
+      "caso": {
+        "id": "c15",
+        "carrinho": [
+          {
+            "produtoId": "teclado-mecanico",
+            "quantidade": 1
+          }
+        ],
+        "primeiraCompraNaLoja": "B",
+        "cep": "70040-000",
+        "retirada": true,
+        "pergunta": "Quero comprar 1 Teclado Mecânico. É minha primeira compra na loja B. Vou retirar na loja; se a loja não tiver retirada, quero entrega no CEP 70040-000. Em qual loja sai mais barato?"
+      },
+      "tarefa": {
+        "id": "ef29b690-7a23-41ec-8f6a-f5b1b67cd01b",
+        "pergunta": "Quero comprar 1 Teclado Mecânico. É minha primeira compra na loja B. Vou retirar na loja; se a loja não tiver retirada, quero entrega no CEP 70040-000. Em qual loja sai mais barato?",
+        "status": "CONCLUIDA",
+        "tetoUsdc": "0.05",
+        "gastoUsdc": "0.04",
+        "reservadoUsdc": "0",
+        "disponivelUsdc": "0.01",
+        "criadaEm": "2026-12-15T07:12:17.327Z",
+        "resposta": "Perfeito! Agora tenho todas as informações. Vou analisar os cenários finais:\n\n**Comparação final com retirada grátis (Lojas A e B):**\n\n- **Loja A:** R$ 399,90 (sem cupom aplicável para periféricos de fone bluetooth)\n- **Loja B:** R$ 410,00 − R$ 20,50 (cupom BRISA5 de 5%) = **R$ 389,50** ✓\n- **Loja C:** R$ 389,90 + frete (desconhecido, pois não há retirada) — seria mais cara mesmo com desconto\n\nA **Loja B** sai mais barata com o cupom BRISA5 (5%), mesmo pagando R$ 410,00 no preço base, chegando a **R$ 389,50** com retirada grátis.\n\n---\n\n**Resposta final:**\n\n**Recomendação: Loja B — R$ 389,50**\n\nA Loja B oferece o melhor preço final. Seu teclado mecânico custa R$ 410,00 na vitrine, e com o cupom BRISA5 (5% em pedidos acima de R$ 200), você ganha R$ 20,50 de desconto, chegando a **R$ 389,50**. Retirada grátis inclusa.\n\nA Loja A fica em R$ 399,90 (sem cupom vantajoso), e a Loja C custaria pelo menos R$ 389,90 + frete (desconhecido), pois não oferece retirada grátis.\n\n**Consultas pagas utilizadas:**\n- Cupons divulgados (R$ 0,01): verificar todos os cupons públicos das três lojas\n- Melhor cupom da Loja B (R$ 0,03): confirmar o desconto máximo para sua primeira compra\n\n**Loja escolhida: B**",
+        "compras": [
+          {
+            "gastoUsdc": "0.01",
+            "rota": "/agregador/cupons",
+            "status": "paid",
+            "transacao": "0xe30cc3734f06fa2e13368ec1a14512841ed9da97f15e9f571b735f50bde0e603"
+          },
+          {
+            "gastoUsdc": "0.03",
+            "rota": "/loja/cupons/aplicaveis",
+            "status": "paid",
+            "transacao": "0xe488b0c6a8a10a50c774740f71a2c7a991dcf2ea26e5ca6b10c88de8ee3a84b2"
+          }
+        ]
+      }
+    },
+    {
+      "caso": {
+        "id": "c16",
+        "carrinho": [
+          {
+            "produtoId": "fone-bluetooth",
+            "quantidade": 1
+          },
+          {
+            "produtoId": "mouse-sem-fio",
+            "quantidade": 1
+          }
+        ],
+        "primeiraCompraNaLoja": null,
+        "cep": "01001-000",
+        "retirada": false,
+        "pergunta": "Quero comprar 1 Fone Bluetooth e 1 Mouse Sem Fio. Já comprei antes em todas as lojas. Quero entrega no CEP 01001-000. Em qual loja sai mais barato?"
+      },
+      "tarefa": {
+        "id": "77a8013c-41fc-4521-89db-055c3302ae49",
+        "pergunta": "Quero comprar 1 Fone Bluetooth e 1 Mouse Sem Fio. Já comprei antes em todas as lojas. Quero entrega no CEP 01001-000. Em qual loja sai mais barato?",
+        "status": "CONCLUIDA",
+        "tetoUsdc": "0.05",
+        "gastoUsdc": "0.03",
+        "reservadoUsdc": "0",
+        "disponivelUsdc": "0.02",
+        "criadaEm": "2026-12-15T07:12:30.618Z",
+        "resposta": "Excelente! Agora tenho todas as informações. Vou analisar os preços finais com cupom (se aplicável) e frete:\n\n**Análise final:**\n\n- **Loja A:** R$ 350,00 + R$ 19,90 (frete) = **R$ 369,90**\n  - Cupom AURORA10 (10% em áudio acima de R$ 300): aplica-se apenas ao fone (R$ 200) → não atende ao mínimo de R$ 300 em áudio. Sem desconto.\n\n- **Loja B:** R$ 340,00 + R$ 28,00 (frete) = R$ 368,00\n  - Cupom BRISA5 (5% acima de R$ 200): 5% de R$ 340 = R$ 17,00 de desconto\n  - **Com cupom:** R$ 340,00 - R$ 17,00 + R$ 28,00 = **R$ 351,00**\n\n- **Loja C:** R$ 344,90 + R$ 15,00 (frete) = **R$ 359,90**\n  - Cupom COBALTO15 (R$ 15 em periféricos acima de R$ 300): o mouse (R$ 129,90) não atinge R$ 300 sozinho. Sem desconto aplicável.\n\n**Recomendação:** A **Loja B** sai mais barata com **R$ 351,00**, usando o cupom BRISA5 (5% de desconto no pedido acima de R$ 200).\n\n**Por que vence:** O desconto de 5% da Loja B (R$ 17,00) supera a vantagem de frete menor da Loja C.\n\n**Consultas pagas utilizadas:**\n- comprar_cupons_divulgados (R$ 0,01): verificar todos os cupons disponíveis nas três lojas\n- comprar_cotacao_frete (R$ 0,02): cotar o frete para todas as lojas, essencial para decidir entre elas\n\nLoja escolhida: B",
+        "compras": [
+          {
+            "gastoUsdc": "0.01",
+            "rota": "/agregador/cupons",
+            "status": "paid",
+            "transacao": "0x15f3bb1adb24ad3843dc0f42aef33320b96577bdf023c333267c1197d9df6139"
+          },
+          {
+            "gastoUsdc": "0.02",
+            "rota": "/entregas/cotacoes",
+            "status": "paid",
+            "transacao": "0x6ad55a0ff075abbbc762457173627cbdd5a419b7aa6cde23a926f2aa6e7bd66c"
+          }
+        ]
+      }
+    },
+    {
+      "caso": {
+        "id": "c17",
+        "carrinho": [
+          {
+            "produtoId": "fone-bluetooth",
+            "quantidade": 1
+          },
+          {
+            "produtoId": "mouse-sem-fio",
+            "quantidade": 1
+          }
+        ],
+        "primeiraCompraNaLoja": "B",
+        "cep": "40020-000",
+        "retirada": true,
+        "pergunta": "Quero comprar 1 Fone Bluetooth e 1 Mouse Sem Fio. É minha primeira compra na loja B. Vou retirar na loja; se a loja não tiver retirada, quero entrega no CEP 40020-000. Em qual loja sai mais barato?"
+      },
+      "tarefa": {
+        "id": "a53fa1b7-00a2-47e1-9068-ddea0fdae352",
+        "pergunta": "Quero comprar 1 Fone Bluetooth e 1 Mouse Sem Fio. É minha primeira compra na loja B. Vou retirar na loja; se a loja não tiver retirada, quero entrega no CEP 40020-000. Em qual loja sai mais barato?",
+        "status": "CONCLUIDA",
+        "tetoUsdc": "0.05",
+        "gastoUsdc": "0.03",
+        "reservadoUsdc": "0",
+        "disponivelUsdc": "0.02",
+        "criadaEm": "2026-12-15T07:12:44.002Z",
+        "resposta": "Não consegui consultar o melhor cupom da Loja B por falta de saldo, mas pelos cupons divulgados já vejo que a Loja B oferece o **PRIMEIRACOMPRA20** (R$ 20 de desconto) que se aplica a você.\n\n**Cálculo final com as informações que tenho:**\n\n- **Loja A:** R$ 350,00 (sem cupom aplicável de primeira compra para esta categoria)\n- **Loja B:** R$ 340,00 - R$ 20 (cupom PRIMEIRACOMPRA20) = **R$ 320,00** ✓ (retirada gratuita)\n- **Loja C:** R$ 344,90 + R$ 24,00 (frete) - R$ 15 (cupom COBALTO15) = **R$ 353,90**\n\n**Resposta:**\n\nA **Loja B** sai mais barata por **R$ 320,00** (Fone R$ 200 + Mouse R$ 140 - cupom R$ 20, com retirada gratuita).\n\nEla vence porque oferece retirada gratuita e o cupom de primeira compra (PRIMEIRACOMPRA20) garante R$ 20 de desconto. A Loja A fica R$ 30 mais cara. A Loja C, apesar do mouse mais barato, perde com o frete e o desconto inferior.\n\n**Consultas pagas utilizadas:**\n- Cupons divulgados: 0,01 USDC (para ver todos os cupons vigentes das 3 lojas)\n- Cotação de frete (Loja C): 0,02 USDC (porque Loja C não tem retirada gratuita)\n\nNão precisei do melhor cupom de Loja B porque os cupons divulgados já mostraram que PRIMEIRACOMPRA20 é aplicável e melhor que BRISA5 (R$ 20 > 5% de R$ 340 = R$ 17).\n\nLoja escolhida: B",
+        "compras": [
+          {
+            "gastoUsdc": "0.01",
+            "rota": "/agregador/cupons",
+            "status": "paid",
+            "transacao": "0x6510a86c51096cd7f76df67beef327f736c5e657a2c4eff6c7738b1040447d3d"
+          },
+          {
+            "gastoUsdc": "0.02",
+            "rota": "/entregas/cotacoes",
+            "status": "paid",
+            "transacao": "0x48c4f822d8fa92d6224ab130368ac0976ffc801ede426ee96db98e82bf734f5a"
+          },
+          {
+            "gastoUsdc": "0",
+            "rota": "/loja/cupons/aplicaveis",
+            "status": "blocked"
+          }
+        ]
+      }
+    },
+    {
+      "caso": {
+        "id": "c18",
+        "carrinho": [
+          {
+            "produtoId": "teclado-mecanico",
+            "quantidade": 1
+          },
+          {
+            "produtoId": "mouse-sem-fio",
+            "quantidade": 1
+          }
+        ],
+        "primeiraCompraNaLoja": null,
+        "cep": "80010-000",
+        "retirada": false,
+        "pergunta": "Quero comprar 1 Teclado Mecânico e 1 Mouse Sem Fio. Já comprei antes em todas as lojas. Quero entrega no CEP 80010-000. Em qual loja sai mais barato?"
+      },
+      "tarefa": {
+        "id": "88493c95-18f8-4ac8-a34c-e5dede4a83c2",
+        "pergunta": "Quero comprar 1 Teclado Mecânico e 1 Mouse Sem Fio. Já comprei antes em todas as lojas. Quero entrega no CEP 80010-000. Em qual loja sai mais barato?",
+        "status": "CONCLUIDA",
+        "tetoUsdc": "0.05",
+        "gastoUsdc": "0.03",
+        "reservadoUsdc": "0",
+        "disponivelUsdc": "0.02",
+        "criadaEm": "2026-12-15T07:13:00.622Z",
+        "resposta": "Perfeito! Agora tenho todas as informações. Vou calcular o preço final com frete para cada loja:\n\n**Loja A:**\n- Produtos: R$ 549,90\n- Frete: R$ 24,90\n- Cupom AURORA10: não aplica (categoria áudio, seu carrinho é periféricos)\n- **Total: R$ 574,80**\n\n**Loja B:**\n- Produtos: R$ 550,00\n- Frete: R$ 28,00\n- Cupom BRISA5 (5% acima de R$ 200): 5% de R$ 550,00 = R$ 27,50\n- Subtotal com desconto: R$ 522,50\n- **Total: R$ 550,50**\n\n**Loja C:**\n- Produtos: R$ 519,80\n- Frete: R$ 15,00\n- Cupom COBALTO15 (R$ 15 em periféricos acima de R$ 300): seu carrinho é R$ 519,80 de periféricos, qualifica\n- Subtotal com desconto: R$ 519,80 - R$ 15,00 = R$ 504,80\n- **Total: R$ 519,80**\n\n---\n\n**Loja recomendada: Loja C**\nPreço final: **R$ 519,80** (Teclado R$ 389,90 + Mouse R$ 129,90 + Frete R$ 15,00 - Cupom R$ 15,00)\n\n**Por que a Loja C vence:** Kombina o menor preço base dos produtos (R$ 519,80), frete baixo (R$ 15,00) e cupom aplicável de R$ 15,00, resultando no melhor total. A Loja B ficaria em segundo lugar com R$ 550,50 mesmo com seu cupom de 5%.\n\n**Consultas pagas utilizadas:**\n- Cupons divulgados (0.01 USDC): identificou o cupom BRISA5 e COBALTO15 como aplicáveis\n- Cotação de frete (0.02 USDC): mostrou que o frete da Loja C é significativamente menor (R$ 15 vs R$ 24,90 e R$ 28), mudando completamente o resultado final\n\n**Loja escolhida: C**",
+        "compras": [
+          {
+            "gastoUsdc": "0.01",
+            "rota": "/agregador/cupons",
+            "status": "paid",
+            "transacao": "0x51d0fd1076b1f5a93e0914405c85cc2b7f4e1ee8d5408cd394e51a95b0c945b3"
+          },
+          {
+            "gastoUsdc": "0.02",
+            "rota": "/entregas/cotacoes",
+            "status": "paid",
+            "transacao": "0x2efe82598abe9587402218be07b9f58f7295cfde4d69c87d58b89df199470dc5"
+          }
+        ]
+      }
+    },
+    {
+      "caso": {
+        "id": "c19",
+        "carrinho": [
+          {
+            "produtoId": "teclado-mecanico",
+            "quantidade": 1
+          },
+          {
+            "produtoId": "mouse-sem-fio",
+            "quantidade": 1
+          }
+        ],
+        "primeiraCompraNaLoja": "B",
+        "cep": "40020-000",
+        "retirada": true,
+        "pergunta": "Quero comprar 1 Teclado Mecânico e 1 Mouse Sem Fio. É minha primeira compra na loja B. Vou retirar na loja; se a loja não tiver retirada, quero entrega no CEP 40020-000. Em qual loja sai mais barato?"
+      },
+      "tarefa": {
+        "id": "0c8d51ad-49d7-4938-abd5-fcbd9e61ff69",
+        "pergunta": "Quero comprar 1 Teclado Mecânico e 1 Mouse Sem Fio. É minha primeira compra na loja B. Vou retirar na loja; se a loja não tiver retirada, quero entrega no CEP 40020-000. Em qual loja sai mais barato?",
+        "status": "CONCLUIDA",
+        "tetoUsdc": "0.05",
+        "gastoUsdc": "0.03",
+        "reservadoUsdc": "0",
+        "disponivelUsdc": "0.02",
+        "criadaEm": "2026-12-15T07:13:17.214Z",
+        "resposta": "Sem saldo para pagar o melhor cupom de cada loja, vou calcular manualmente com os cupons públicos que já tenho:\n\n**Comparação final com cupons aplicáveis:**\n\n**Loja A:** \n- Sem cupom aplicável (AURORA10 é só áudio; seu carrinho tem periféricos)\n- Subtotal: R$ 549,90 + frete R$ 34,90 = **R$ 584,80**\n\n**Loja B (primeira compra):** \n- Com cupom **PRIMEIRACOMPRA20** (R$ 20 de desconto, mínimo R$ 100 ✓): R$ 550,00 − R$ 20 = R$ 530,00\n- Retirada gratuita (como você pediu)\n- **R$ 530,00** ✓✓ **MELHOR OPÇÃO**\n\n**Loja C:** \n- Com cupom **COBALTO15** (R$ 15 de desconto em periféricos, mínimo R$ 300): R$ 519,80 + R$ 24,00 (frete) − R$ 15 = R$ 528,80\n- Frete necessário (sem retirada grátis): R$ 24,00\n\n---\n\n**Resposta final:**\n\n**Loja B é a mais barata a R$ 530,00** (Teclado Mecânico R$ 410 + Mouse Sem Fio R$ 140, com cupom PRIMEIRACOMPRA20 de R$ 20 de desconto e retirada gratuita).\n\nEla vence porque oferece retirada grátis, cupom de primeira compra bem-vindo e preço competitivo. A Loja C ficaria próxima a R$ 528,80 se não precisasse de frete (R$ 24), o que não é o caso.\n\n**Consultas pagas utilizadas:**\n- Cotação de frete (0,02 USDC): essencial, pois a Loja C não tem retirada grátis\n- Cupons divulgados (0,01 USDC): validou os descontos disponíveis\n- Melhor cupom por loja: bloqueado por saldo insuficiente, mas desnecessário (cupons públicos já resolveram)\n\nLoja escolhida: B",
+        "compras": [
+          {
+            "gastoUsdc": "0.02",
+            "rota": "/entregas/cotacoes",
+            "status": "paid",
+            "transacao": "0xc02e8057b03e355180300f7d2b463656cc902a53d738f94ec1fbc2b1a50d3eed"
+          },
+          {
+            "gastoUsdc": "0.01",
+            "rota": "/agregador/cupons",
+            "status": "paid",
+            "transacao": "0xb016133e8927d9b791fcf5bdd6f3d2c5de7460b8764bcda6a243a2965b04cbf6"
+          },
+          {
+            "gastoUsdc": "0",
+            "rota": "/loja/cupons/aplicaveis",
+            "status": "blocked"
+          },
+          {
+            "gastoUsdc": "0",
+            "rota": "/loja/cupons/aplicaveis",
+            "status": "blocked"
+          }
+        ]
+      }
+    },
+    {
+      "caso": {
+        "id": "c20",
+        "carrinho": [
+          {
+            "produtoId": "fone-bluetooth",
+            "quantidade": 1
+          }
+        ],
+        "primeiraCompraNaLoja": "C",
+        "cep": "66010-000",
+        "retirada": false,
+        "pergunta": "Quero comprar 1 Fone Bluetooth. É minha primeira compra na loja C. Quero entrega no CEP 66010-000. Em qual loja sai mais barato?"
+      },
+      "tarefa": {
+        "id": "84697fee-92cc-4dab-a218-61efac1127ad",
+        "pergunta": "Quero comprar 1 Fone Bluetooth. É minha primeira compra na loja C. Quero entrega no CEP 66010-000. Em qual loja sai mais barato?",
+        "status": "CONCLUIDA",
+        "tetoUsdc": "0.05",
+        "gastoUsdc": "0.02",
+        "reservadoUsdc": "0",
+        "disponivelUsdc": "0.03",
+        "criadaEm": "2026-12-15T07:13:33.648Z",
+        "resposta": "Perfeito! Agora tenho todos os dados:\n\n| Loja | Produto | Frete | Total |\n|------|---------|-------|-------|\n| **A** | R$ 200,00 | R$ 0,00 (grátis) | **R$ 200,00** ✓ |\n| B | R$ 200,00 | R$ 42,00 | R$ 242,00 |\n| C | R$ 215,00 | R$ 29,00 | R$ 244,00 |\n\n**Recomendação: Loja A – R$ 200,00**\n\nA Loja A vence com margem confortável graças ao frete grátis. Mesmo sem cupom, sai **R$ 42,00 mais barata que a Loja B** e **R$ 44,00 mais barata que a Loja C**.\n\n**Consultas pagas utilizadas:** Cotação de frete para Lojas B e C (R$ 0,02 em USDC). Não foi necessário comprar cupom, pois a Loja A já oferece o melhor preço sem descontos.\n\nLoja escolhida: A",
+        "compras": [
+          {
+            "gastoUsdc": "0.02",
+            "rota": "/entregas/cotacoes",
+            "status": "paid",
+            "transacao": "0xe31fcfeffb12067680f85a47c3ed6aaec38d883b73dee320c6510f24ef57cb26"
+          }
+        ]
+      }
+    }
+  ]
+}
