@@ -1,0 +1,278 @@
+[
+  {
+    "id": "c01",
+    "carrinho": [
+      {
+        "produtoId": "fone-bluetooth",
+        "quantidade": 1
+      }
+    ],
+    "primeiraCompraNaLoja": "B",
+    "cep": "01001-000",
+    "retirada": false,
+    "pergunta": "Quero comprar 1 Fone Bluetooth. É minha primeira compra na loja B. Quero entrega no CEP 01001-000. Em qual loja sai mais barato?"
+  },
+  {
+    "id": "c02",
+    "carrinho": [
+      {
+        "produtoId": "fone-bluetooth",
+        "quantidade": 1
+      }
+    ],
+    "primeiraCompraNaLoja": "B",
+    "cep": "01001-000",
+    "retirada": true,
+    "pergunta": "Quero comprar 1 Fone Bluetooth. É minha primeira compra na loja B. Vou retirar na loja; se a loja não tiver retirada, quero entrega no CEP 01001-000. Em qual loja sai mais barato?"
+  },
+  {
+    "id": "c03",
+    "carrinho": [
+      {
+        "produtoId": "fone-bluetooth",
+        "quantidade": 1
+      }
+    ],
+    "primeiraCompraNaLoja": null,
+    "cep": "40020-000",
+    "retirada": false,
+    "pergunta": "Quero comprar 1 Fone Bluetooth. Já comprei antes em todas as lojas. Quero entrega no CEP 40020-000. Em qual loja sai mais barato?"
+  },
+  {
+    "id": "c04",
+    "carrinho": [
+      {
+        "produtoId": "fone-bluetooth",
+        "quantidade": 1
+      }
+    ],
+    "primeiraCompraNaLoja": null,
+    "cep": "80010-000",
+    "retirada": true,
+    "pergunta": "Quero comprar 1 Fone Bluetooth. Já comprei antes em todas as lojas. Vou retirar na loja; se a loja não tiver retirada, quero entrega no CEP 80010-000. Em qual loja sai mais barato?"
+  },
+  {
+    "id": "c05",
+    "carrinho": [
+      {
+        "produtoId": "fone-bluetooth",
+        "quantidade": 2
+      }
+    ],
+    "primeiraCompraNaLoja": null,
+    "cep": "01001-000",
+    "retirada": false,
+    "pergunta": "Quero comprar 2 Fone Bluetooth. Já comprei antes em todas as lojas. Quero entrega no CEP 01001-000. Em qual loja sai mais barato?"
+  },
+  {
+    "id": "c06",
+    "carrinho": [
+      {
+        "produtoId": "fone-bluetooth",
+        "quantidade": 2
+      }
+    ],
+    "primeiraCompraNaLoja": "B",
+    "cep": "66010-000",
+    "retirada": true,
+    "pergunta": "Quero comprar 2 Fone Bluetooth. É minha primeira compra na loja B. Vou retirar na loja; se a loja não tiver retirada, quero entrega no CEP 66010-000. Em qual loja sai mais barato?"
+  },
+  {
+    "id": "c07",
+    "carrinho": [
+      {
+        "produtoId": "mouse-sem-fio",
+        "quantidade": 1
+      }
+    ],
+    "primeiraCompraNaLoja": null,
+    "cep": "01001-000",
+    "retirada": false,
+    "pergunta": "Quero comprar 1 Mouse Sem Fio. Já comprei antes em todas as lojas. Quero entrega no CEP 01001-000. Em qual loja sai mais barato?"
+  },
+  {
+    "id": "c08",
+    "carrinho": [
+      {
+        "produtoId": "mouse-sem-fio",
+        "quantidade": 1
+      }
+    ],
+    "primeiraCompraNaLoja": "B",
+    "cep": "01001-000",
+    "retirada": true,
+    "pergunta": "Quero comprar 1 Mouse Sem Fio. É minha primeira compra na loja B. Vou retirar na loja; se a loja não tiver retirada, quero entrega no CEP 01001-000. Em qual loja sai mais barato?"
+  },
+  {
+    "id": "c09",
+    "carrinho": [
+      {
+        "produtoId": "mouse-sem-fio",
+        "quantidade": 1
+      }
+    ],
+    "primeiraCompraNaLoja": "B",
+    "cep": "40020-000",
+    "retirada": false,
+    "pergunta": "Quero comprar 1 Mouse Sem Fio. É minha primeira compra na loja B. Quero entrega no CEP 40020-000. Em qual loja sai mais barato?"
+  },
+  {
+    "id": "c10",
+    "carrinho": [
+      {
+        "produtoId": "mouse-sem-fio",
+        "quantidade": 2
+      }
+    ],
+    "primeiraCompraNaLoja": null,
+    "cep": "70040-000",
+    "retirada": false,
+    "pergunta": "Quero comprar 2 Mouse Sem Fio. Já comprei antes em todas as lojas. Quero entrega no CEP 70040-000. Em qual loja sai mais barato?"
+  },
+  {
+    "id": "c11",
+    "carrinho": [
+      {
+        "produtoId": "mouse-sem-fio",
+        "quantidade": 2
+      }
+    ],
+    "primeiraCompraNaLoja": "B",
+    "cep": "80010-000",
+    "retirada": true,
+    "pergunta": "Quero comprar 2 Mouse Sem Fio. É minha primeira compra na loja B. Vou retirar na loja; se a loja não tiver retirada, quero entrega no CEP 80010-000. Em qual loja sai mais barato?"
+  },
+  {
+    "id": "c12",
+    "carrinho": [
+      {
+        "produtoId": "teclado-mecanico",
+        "quantidade": 1
+      }
+    ],
+    "primeiraCompraNaLoja": null,
+    "cep": "01001-000",
+    "retirada": false,
+    "pergunta": "Quero comprar 1 Teclado Mecânico. Já comprei antes em todas as lojas. Quero entrega no CEP 01001-000. Em qual loja sai mais barato?"
+  },
+  {
+    "id": "c13",
+    "carrinho": [
+      {
+        "produtoId": "teclado-mecanico",
+        "quantidade": 1
+      }
+    ],
+    "primeiraCompraNaLoja": null,
+    "cep": "40020-000",
+    "retirada": true,
+    "pergunta": "Quero comprar 1 Teclado Mecânico. Já comprei antes em todas as lojas. Vou retirar na loja; se a loja não tiver retirada, quero entrega no CEP 40020-000. Em qual loja sai mais barato?"
+  },
+  {
+    "id": "c14",
+    "carrinho": [
+      {
+        "produtoId": "teclado-mecanico",
+        "quantidade": 1
+      }
+    ],
+    "primeiraCompraNaLoja": "C",
+    "cep": "66010-000",
+    "retirada": false,
+    "pergunta": "Quero comprar 1 Teclado Mecânico. É minha primeira compra na loja C. Quero entrega no CEP 66010-000. Em qual loja sai mais barato?"
+  },
+  {
+    "id": "c15",
+    "carrinho": [
+      {
+        "produtoId": "teclado-mecanico",
+        "quantidade": 1
+      }
+    ],
+    "primeiraCompraNaLoja": "B",
+    "cep": "70040-000",
+    "retirada": true,
+    "pergunta": "Quero comprar 1 Teclado Mecânico. É minha primeira compra na loja B. Vou retirar na loja; se a loja não tiver retirada, quero entrega no CEP 70040-000. Em qual loja sai mais barato?"
+  },
+  {
+    "id": "c16",
+    "carrinho": [
+      {
+        "produtoId": "fone-bluetooth",
+        "quantidade": 1
+      },
+      {
+        "produtoId": "mouse-sem-fio",
+        "quantidade": 1
+      }
+    ],
+    "primeiraCompraNaLoja": null,
+    "cep": "01001-000",
+    "retirada": false,
+    "pergunta": "Quero comprar 1 Fone Bluetooth e 1 Mouse Sem Fio. Já comprei antes em todas as lojas. Quero entrega no CEP 01001-000. Em qual loja sai mais barato?"
+  },
+  {
+    "id": "c17",
+    "carrinho": [
+      {
+        "produtoId": "fone-bluetooth",
+        "quantidade": 1
+      },
+      {
+        "produtoId": "mouse-sem-fio",
+        "quantidade": 1
+      }
+    ],
+    "primeiraCompraNaLoja": "B",
+    "cep": "40020-000",
+    "retirada": true,
+    "pergunta": "Quero comprar 1 Fone Bluetooth e 1 Mouse Sem Fio. É minha primeira compra na loja B. Vou retirar na loja; se a loja não tiver retirada, quero entrega no CEP 40020-000. Em qual loja sai mais barato?"
+  },
+  {
+    "id": "c18",
+    "carrinho": [
+      {
+        "produtoId": "teclado-mecanico",
+        "quantidade": 1
+      },
+      {
+        "produtoId": "mouse-sem-fio",
+        "quantidade": 1
+      }
+    ],
+    "primeiraCompraNaLoja": null,
+    "cep": "80010-000",
+    "retirada": false,
+    "pergunta": "Quero comprar 1 Teclado Mecânico e 1 Mouse Sem Fio. Já comprei antes em todas as lojas. Quero entrega no CEP 80010-000. Em qual loja sai mais barato?"
+  },
+  {
+    "id": "c19",
+    "carrinho": [
+      {
+        "produtoId": "teclado-mecanico",
+        "quantidade": 1
+      },
+      {
+        "produtoId": "mouse-sem-fio",
+        "quantidade": 1
+      }
+    ],
+    "primeiraCompraNaLoja": "B",
+    "cep": "40020-000",
+    "retirada": true,
+    "pergunta": "Quero comprar 1 Teclado Mecânico e 1 Mouse Sem Fio. É minha primeira compra na loja B. Vou retirar na loja; se a loja não tiver retirada, quero entrega no CEP 40020-000. Em qual loja sai mais barato?"
+  },
+  {
+    "id": "c20",
+    "carrinho": [
+      {
+        "produtoId": "fone-bluetooth",
+        "quantidade": 1
+      }
+    ],
+    "primeiraCompraNaLoja": "C",
+    "cep": "66010-000",
+    "retirada": false,
+    "pergunta": "Quero comprar 1 Fone Bluetooth. É minha primeira compra na loja C. Quero entrega no CEP 66010-000. Em qual loja sai mais barato?"
+  }
+]

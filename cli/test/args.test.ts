@@ -34,6 +34,20 @@ describe('parseArgs', () => {
     },
   );
 
+  it('reads the KPI run with its ceiling and output file', () => {
+    expect(parseArgs(['kpi', 'carrinhos.json']).command).toEqual({
+      name: 'kpi',
+      arquivo: 'carrinhos.json',
+      teto: '0.05',
+      saida: 'kpi-resultados.json',
+    });
+    expect(
+      parseArgs(['kpi', 'c.json', '--teto', '0,03', '--saida', 'r.json']).command,
+    ).toMatchObject({ teto: '0.03', saida: 'r.json' });
+    expect(() => parseArgs(['kpi'])).toThrow(/carrinhos/);
+    expect(() => parseArgs(['kpi', 'c.json', '--teto', 'tudo'])).toThrow(/--teto/);
+  });
+
   it('reads the other commands', () => {
     expect(parseArgs(['login']).command).toEqual({ name: 'login' });
     expect(parseArgs(['logout']).command).toEqual({ name: 'logout' });
