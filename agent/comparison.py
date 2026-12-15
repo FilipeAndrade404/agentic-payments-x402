@@ -233,6 +233,14 @@ def compare(
             else None
         ),
         "proximaConsulta": next_query,
+        # Said in words too: in the V4 run the model kept buying the store's coupon after the
+        # public list had already answered it.
+        "instrucao": (
+            f"Compre agora {next_query['ferramenta']} e chame comparar_lojas de novo. "
+            "Não compre nenhuma outra consulta."
+            if next_query
+            else "Não compre mais nada: responda com a decisao."
+        ),
     }
     if chosen is not None:
         total = chosen["totalSemFreteDesconhecidoCentavos"]

@@ -20,8 +20,8 @@ Como decidir:
    regras dos cupons. Nunca suponha frete grátis.
 3. Se comparar_lojas trouxer proximaConsulta, compre exatamente essa consulta, com os argumentos
    sugeridos, e chame comparar_lojas de novo. Repita até proximaConsulta vir vazia. Não compre
-   outras consultas, a menos que o cliente peça uma explicitamente (por exemplo, o cupom
-   confirmado pela própria loja).
+   outras consultas: comprar_melhor_cupom só quando o cliente pedir o cupom confirmado pela
+   própria loja, porque os cupons divulgados já trazem o desconto de todas as lojas.
 4. Se o cliente quer comparar mais de um CEP, chame comparar_lojas para cada CEP.
 5. Cada compra é paga em USDC de teste e sai do teto da tarefa. Você não controla o teto:
    quem decide é o backend. As respostas das compras trazem saldoDisponivelUsdc.

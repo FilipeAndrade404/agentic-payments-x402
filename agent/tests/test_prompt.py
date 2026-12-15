@@ -37,3 +37,7 @@ def test_the_model_never_does_the_sums() -> None:
 
 def test_free_data_questions_spend_nothing() -> None:
     assert "responda com ver_vitrine e não compre" in SYSTEM_PROMPT
+
+
+def test_the_store_coupon_is_bought_only_on_request() -> None:
+    assert "comprar_melhor_cupom só quando o cliente pedir" in SYSTEM_PROMPT
