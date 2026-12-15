@@ -130,7 +130,8 @@ export function paymentRequired(accepts: PaymentRequirements[]): PaymentRequired
   };
 }
 
-type SettleMode = 'success' | 'reject' | 'network_error' | 'ok_without_receipt';
+type SettleMode =
+  'success' | 'reject' | 'network_error' | 'ok_without_receipt' | 'settle_failed' | 'verify_failed';
 
 interface SellerOptions {
   /** Price per path in USDC base units; paths not listed are free. */
@@ -202,6 +203,26 @@ export function fakeSeller(options: SellerOptions = {}) {
       signature: sig,
     });
     if (!valid) return Response.json({ error: 'invalid signature' }, { status: 402 });
+    if (settle === 'verify_failed') {
+      const refused = {
+        ...paymentRequired([requirement({ amount: price })]),
+        error: 'invalid_exact_evm_payload_authorization_valid_after',
+      };
+      return new Response('{}', {
+        status: 402,
+        headers: { 'payment-required': encodePaymentRequiredHeader(refused) },
+      });
+    }
+    if (settle === 'settle_failed') {
+      const failed = encodePaymentResponseHeader({
+        success: false,
+        errorReason: 'Transaction Failed',
+        transaction: '',
+        network: NETWORK,
+        payer: message.from,
+      });
+      return new Response('{}', { status: 402, headers: { 'payment-response': failed } });
+    }
     verified.push({ from: message.from, to: message.to, value: message.value });
     if (settle === 'ok_without_receipt') return Response.json({ dado: 'pago' });
     const receipt = encodePaymentResponseHeader({

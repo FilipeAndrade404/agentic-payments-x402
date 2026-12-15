@@ -40,7 +40,15 @@ export type PurchaseOutcome =
       balance?: Balance;
     }
   | { status: 'blocked'; reason: string; message: string; spent: '0'; balance?: Balance }
-  | { status: 'not_settled'; httpStatus: number; data: unknown; spent: '0'; balance?: Balance }
+  | {
+      status: 'not_settled';
+      httpStatus: number;
+      /** Why the seller or its facilitator refused, as a short code (e.g. `transaction_failed`). */
+      reason: string;
+      data: unknown;
+      spent: '0';
+      balance?: Balance;
+    }
   | { status: 'pending'; message: string; spent: string; balance?: Balance };
 
 const MAX_BODY_BYTES = 64 * 1024;
@@ -193,15 +201,26 @@ export async function purchase(
   }
 
   // x402 only settles successful responses, so an error means no money moved.
+  const reason = failureReason(paid);
   await deps.ledger.release(
     request.taskId,
     paymentId,
     amount,
-    `not_settled_${String(paid.status)}`,
+    `not_settled_${String(paid.status)}_${reason}`,
+  );
+  // Only codes and the route: enough to tell a facilitator outage from a bug, nothing sensitive.
+  console.warn(
+    JSON.stringify({
+      event: 'payment_not_settled',
+      path: url.pathname,
+      httpStatus: paid.status,
+      reason,
+    }),
   );
   return {
     status: 'not_settled',
     httpStatus: paid.status,
+    reason,
     data: await readBody(paid),
     spent: '0',
     ...(await balanceOf(deps, request.taskId)),
@@ -216,6 +235,36 @@ function readSettlement(response: Response) {
   } catch {
     return undefined;
   }
+}
+
+/**
+ * The refusal code of a paid retry that did not settle: `errorReason` of a failed settlement
+ * (PAYMENT-RESPONSE) or `error` of a new 402 (PAYMENT-REQUIRED, the verification failed).
+ */
+export function failureReason(response: Response): string {
+  const settlement = readSettlement(response);
+  if (settlement && !settlement.success && settlement.errorReason) {
+    return reasonCode(settlement.errorReason);
+  }
+  const required = response.headers.get('payment-required');
+  if (required) {
+    try {
+      const error = decodePaymentRequiredHeader(required).error;
+      if (error) return reasonCode(error);
+    } catch {
+      // Unreadable header: fall through.
+    }
+  }
+  return 'unknown';
+}
+
+function reasonCode(text: string): string {
+  const code = text
+    .toLowerCase()
+    .replace(/[^a-z0-9_]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 64);
+  return code || 'unknown';
 }
 
 async function balanceOf(deps: WalletDeps, taskId: string): Promise<{ balance?: Balance }> {

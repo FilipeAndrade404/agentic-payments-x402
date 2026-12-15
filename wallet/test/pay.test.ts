@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { purchase } from '../src/pay.js';
+import { describe, expect, it, vi } from 'vitest';
+import { failureReason, purchase } from '../src/pay.js';
 import {
   MemoryBudgetStore,
   OTHER_ADDRESS,
@@ -193,9 +193,39 @@ describe('purchase', () => {
       balance: { confirmed: 0, reserved: 0, available: 50000 },
     });
     expect([...ledger.payments.values()]).toEqual([
-      { amount: 30000, status: 'RELEASED', detail: 'not_settled_400' },
+      { amount: 30000, status: 'RELEASED', detail: 'not_settled_400_unknown' },
     ]);
   });
+
+  it.each([
+    ['settle_failed', 'transaction_failed'],
+    ['verify_failed', 'invalid_exact_evm_payload_authorization_valid_after'],
+  ] as const)(
+    'records why a paid retry was refused (%s) and moves no money',
+    async (settle, reason) => {
+      const ledger = new MemoryBudgetStore({ [TASK]: 50000 });
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const deps = walletDeps({ ledger, fetch: fakeSeller({ settle }).fetch });
+
+      expect(await purchase(deps, COUPONS)).toMatchObject({
+        status: 'not_settled',
+        httpStatus: 402,
+        reason,
+        spent: '0',
+        balance: { confirmed: 0, reserved: 0, available: 50000 },
+      });
+      expect([...ledger.payments.values()]).toEqual([
+        { amount: 30000, status: 'RELEASED', detail: `not_settled_402_${reason}` },
+      ]);
+      expect(JSON.parse(String(warn.mock.calls[0]?.[0]))).toEqual({
+        event: 'payment_not_settled',
+        path: '/loja/cupons/aplicaveis',
+        httpStatus: 402,
+        reason,
+      });
+      warn.mockRestore();
+    },
+  );
 
   it('keeps the reservation when the seller does not answer after the signature', async () => {
     const ledger = new MemoryBudgetStore({ [TASK]: 50000 });
@@ -234,5 +264,14 @@ describe('purchase', () => {
 
     await expect(purchase(deps, COUPONS)).rejects.toThrow(/does not match the wallet address/);
     expect(await ledger.balance(TASK)).toMatchObject({ reserved: 0, available: 50000 });
+  });
+});
+
+describe('failureReason', () => {
+  it('turns any refusal into a short code, or unknown', () => {
+    expect(failureReason(new Response('{}', { status: 500 }))).toBe('unknown');
+    expect(
+      failureReason(new Response('{}', { status: 402, headers: { 'payment-required': '%%%' } })),
+    ).toBe('unknown');
   });
 });
