@@ -88,3 +88,10 @@ def test_comparar_lojas_reads_the_shelf_and_learns_from_every_purchase(
     assert second["decisao"] == {"lojaEscolhida": "B", "total": "R$ 180,00", "certa": True}
     # The shelf was read once, by the tool itself; nothing else was bought.
     assert [r["path"] for r in fake_lambda.requests] == ["/produtos", "/agregador/cupons"]
+
+
+def test_the_tool_descriptions_steer_away_from_the_redundant_store_coupon(tools: dict) -> None:
+    # The model reads these descriptions when it picks a tool; in the V4 run it bought the
+    # store's coupon (0.03) after the public list (0.01) had already answered it.
+    assert "Só use se o cliente pedir" in tools["comprar_melhor_cupom"].tool_spec["description"]
+    assert "com o desconto" in tools["comprar_cupons_divulgados"].tool_spec["description"]

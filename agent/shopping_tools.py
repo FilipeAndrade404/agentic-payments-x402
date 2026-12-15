@@ -45,16 +45,18 @@ def shopping_tools(wallet: WalletClient) -> list:
 
     @tool
     async def comprar_cupons_divulgados() -> dict:
-        """Pago (0,01 USDC). Cupons divulgados por todas as lojas, com validade e regras públicas.
-        Útil quando ainda não se sabe em qual loja comprar."""
+        """Pago (0,01 USDC). Cupons divulgados pelas três lojas, com o desconto, a validade e as
+        regras públicas de cada um. Com eles, comparar_lojas já calcula o desconto de cada loja."""
         return await call("/agregador/cupons", "GET")
 
     @tool
     async def comprar_melhor_cupom(
         loja: Store, carrinho: list[CartItem], primeira_compra: bool
     ) -> dict:
-        """Pago (0,03 USDC). Melhor cupom aceito por UMA loja para este carrinho e perfil, com o
-        subtotal depois do desconto.
+        """Pago (0,03 USDC). Só use se o cliente pedir explicitamente o cupom confirmado pela
+        própria loja. Os cupons divulgados (0,01 USDC, todas as lojas) já trazem o desconto e
+        comparar_lojas já aplica as regras: depois deles, esta consulta não muda a resposta.
+        Devolve o melhor cupom aceito por UMA loja para este carrinho e perfil.
 
         Args:
             loja: Loja a consultar: "A", "B" ou "C".

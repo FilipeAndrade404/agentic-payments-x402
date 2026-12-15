@@ -85,6 +85,17 @@ def test_the_challenge_example_buys_coupons_then_only_the_shipping_that_can_matt
     assert result["decisao"]["lojaEscolhida"] == "A"
 
 
+def test_says_in_words_what_to_buy_next_and_when_to_stop() -> None:
+    knowledge = Knowledge()
+    knowledge.learn("/produtos", None, {"status": "free", "data": FIXTURE["vitrine"]})
+    cart = CARTS["c02"]
+    first = compare(knowledge, cart["carrinho"], cart["cep"], True, "B")
+    assert first["instrucao"].startswith("Compre agora comprar_cupons_divulgados")
+    knowledge.learn("/agregador/cupons", None, paid(FIXTURE["cupons"]))
+    done = compare(knowledge, cart["carrinho"], cart["cep"], True, "B")
+    assert done["instrucao"] == "Não compre mais nada: responda com a decisao."
+
+
 def test_with_pickup_the_shipping_quote_loses_its_use() -> None:
     result, bought, _ = follow(CARTS["c02"])
     assert bought == ["comprar_cupons_divulgados"]
