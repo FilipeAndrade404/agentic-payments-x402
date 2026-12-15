@@ -508,21 +508,6 @@ button.primary:hover {
   color: var(--air-accent);
 }
 
-.terminal {
-  margin: 0;
-  max-height: 28rem;
-  overflow: auto;
-  padding: 0.9rem 1rem;
-  border: 1px solid var(--air-line);
-  border-radius: 3px;
-  background: #000;
-  font-family: var(--air-mono);
-  font-size: 0.84rem;
-  line-height: 1.6;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
 .table-wrap {
   overflow-x: auto;
 }
@@ -623,4 +608,114 @@ button.primary:hover {
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* The agent's answer: readable prose, not a terminal. */
+.answer {
+  max-height: 32rem;
+  overflow: auto;
+  padding: 1.1rem 1.3rem;
+  border: 1px solid var(--air-line);
+  border-radius: 3px;
+  background: var(--air-surface);
+  color: var(--air-text);
+  font-family: var(--air-sans);
+  font-size: 0.98rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.answer > :first-child {
+  margin-top: 0;
+}
+
+.answer > :last-child {
+  margin-bottom: 0;
+}
+
+.answer p,
+.answer ul,
+.answer ol {
+  margin: 0 0 0.8rem;
+}
+
+.answer ul,
+.answer ol {
+  padding-left: 1.3rem;
+}
+
+.answer li {
+  margin: 0.25rem 0;
+}
+
+.answer li::marker {
+  color: var(--air-muted);
+}
+
+.answer h4 {
+  margin: 1.1rem 0 0.5rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.answer strong {
+  font-weight: 600;
+  color: var(--air-accent);
+}
+
+.answer code {
+  padding: 0.05rem 0.35rem;
+  border-radius: 3px;
+  background: var(--air-surface-2);
+  font-family: var(--air-mono);
+  font-size: 0.86em;
+}
+
+.answer hr {
+  margin: 1rem 0;
+  border: 0;
+  border-top: 1px solid var(--air-line);
+}
+
+.answer-table {
+  margin: 0 0 0.8rem;
+  overflow-x: auto;
+}
+
+.answer-table table {
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.answer-table th,
+.answer-table td {
+  padding: 0.35rem 0.8rem;
+  border-bottom: 1px solid var(--air-line);
+  text-align: left;
+}
+
+.answer-table th {
+  color: var(--air-muted);
+  font-weight: 500;
+}
+
+.answer .answer-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-top: 0.4rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--air-line-strong);
+  border-radius: 999px;
+  font-family: var(--air-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--air-muted);
+}
+
+.answer .answer-choice strong {
+  font-size: 1rem;
+  letter-spacing: 0;
 }

@@ -1,5 +1,6 @@
 import { type TaskView, SessionExpired, createTask, getTask, isFinished } from './api.js';
 import { beginLogin, completeLogin, currentSession, logoutUrl } from './auth.js';
+import { renderAnswer } from './answer-dom.js';
 import { checkCeiling, explorerUrl, purchaseLabel, shortHash, statusLabel } from './ceiling.js';
 import { type AppConfig, loadConfig } from './config.js';
 
@@ -56,7 +57,7 @@ function renderTask(task: TaskView): void {
   element('task-gasto').textContent = `${task.gastoUsdc} USDC`;
   element('task-reservado').textContent = `${task.reservadoUsdc} USDC`;
   element('task-disponivel').textContent = `${task.disponivelUsdc} USDC`;
-  element('task-resposta').textContent = task.resposta ?? task.erro ?? 'Aguardando o agente…';
+  renderAnswer(element('task-resposta'), task.resposta ?? task.erro ?? 'Aguardando o agente…');
   const rows = (task.compras ?? []).map((purchase) => {
     const row = document.createElement('tr');
     for (const text of [purchase.rota, purchaseLabel(purchase.status)]) {
