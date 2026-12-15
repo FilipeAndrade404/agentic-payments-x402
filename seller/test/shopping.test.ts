@@ -99,6 +99,14 @@ describe('listCoupons', () => {
       regras: { minimoCentavos: 30000, categorias: ['audio'] },
     });
     expect(coupons.find((c) => c.codigo === 'BRISA5')?.regras.categorias).toBe('todas');
+    expect(coupons.find((c) => c.codigo === 'BRISA5')?.desconto).toEqual({
+      tipo: 'percentual',
+      percentual: 5,
+    });
+    expect(coupons.find((c) => c.codigo === 'PRIMEIRACOMPRA20')?.desconto).toEqual({
+      tipo: 'fixo',
+      valorCentavos: 2000,
+    });
   });
 });
 

@@ -108,6 +108,9 @@ export function listCoupons(now: Date) {
     descricao: coupon.descricao,
     validoAte: coupon.validoAte,
     vigente: coupon.validoAte >= today(now),
+    // The discount was already public in the description; it also comes structured, so a buyer
+    // can apply the rules without reading text.
+    desconto: coupon.desconto,
     regras: {
       minimoCentavos: coupon.minimoCentavos,
       somentePrimeiraCompra: coupon.somentePrimeiraCompra,

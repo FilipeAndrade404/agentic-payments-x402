@@ -1,10 +1,11 @@
 import asyncio
 import json
+from pathlib import Path
 
 import pytest
 
 from shopping_tools import shopping_tools
-from tests.conftest import TASK, FakeLambda
+from tests.conftest import TASK, FakeLambda, paid
 from wallet_client import WalletClient
 
 
@@ -13,8 +14,9 @@ def tools(wallet: WalletClient) -> dict:
     return {t.tool_name: t for t in shopping_tools(wallet)}
 
 
-def test_exposes_two_free_and_three_paid_tools(tools: dict) -> None:
+def test_exposes_two_free_three_paid_and_one_local_tool(tools: dict) -> None:
     assert sorted(tools) == [
+        "comparar_lojas",
         "comprar_cotacao_frete",
         "comprar_cupons_divulgados",
         "comprar_melhor_cupom",
@@ -55,3 +57,34 @@ def test_each_tool_calls_its_fixed_seller_route(fake_lambda: FakeLambda, tools: 
             "body": {"cep": "01001-000", "ofertas": [{"loja": "A", "itens": [item]}]},
         },
     ]
+
+
+def test_comparar_lojas_reads_the_shelf_and_learns_from_every_purchase(
+    fake_lambda: FakeLambda, tools: dict
+) -> None:
+    fixture = json.loads((Path(__file__).parent / "fixtures" / "seller_catalog.json").read_text())
+    fake_lambda.answers = {
+        "/produtos": {
+            "status": "free",
+            "httpStatus": 200,
+            "data": fixture["vitrine"],
+            "spent": "0",
+        },
+        "/agregador/cupons": paid("0.01", 40000, fixture["cupons"]),
+    }
+    item = {"produtoId": "fone-bluetooth", "quantidade": 1}
+    args = {
+        "carrinho": [item],
+        "retirada": True,
+        "cep": "01001-000",
+        "primeira_compra_na_loja": "B",
+    }
+
+    first = asyncio.run(tools["comparar_lojas"](**args))
+    assert first["proximaConsulta"]["ferramenta"] == "comprar_cupons_divulgados"
+    asyncio.run(tools["comprar_cupons_divulgados"]())
+    second = asyncio.run(tools["comparar_lojas"](**args))
+    assert second["proximaConsulta"] is None
+    assert second["decisao"] == {"lojaEscolhida": "B", "total": "R$ 180,00", "certa": True}
+    # The shelf was read once, by the tool itself; nothing else was bought.
+    assert [r["path"] for r in fake_lambda.requests] == ["/produtos", "/agregador/cupons"]

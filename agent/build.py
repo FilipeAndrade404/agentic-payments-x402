@@ -11,7 +11,14 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-MODULES = ("app.py", "prompt.py", "shopping_tools.py", "task.py", "wallet_client.py")
+MODULES = (
+    "app.py",
+    "comparison.py",
+    "prompt.py",
+    "shopping_tools.py",
+    "task.py",
+    "wallet_client.py",
+)
 
 
 def build() -> Path:

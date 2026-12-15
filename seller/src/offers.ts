@@ -22,7 +22,7 @@ export const PAID_OFFERS: readonly PaidOffer[] = [
     path: '/agregador/cupons',
     precoUsdc: '0.01',
     descricao:
-      'Cupons divulgados por várias lojas, com validade e regras públicas. Útil quando o ' +
+      'Cupons divulgados por várias lojas, com desconto, validade e regras públicas. Útil quando o ' +
       'comprador ainda está escolhendo a loja.',
     cobertura: 'Lojas A, B e C; todos os cupons públicos, vigentes e encerrados',
     atualizacao: 'Diária',

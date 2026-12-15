@@ -13,6 +13,7 @@ def test_the_agent_runs_one_tool_at_a_time(monkeypatch: pytest.MonkeyPatch) -> N
     agent = app.build_agent(WalletClient(FakeLambda(), "fn", TASK))
     assert isinstance(agent.tool_executor, SequentialToolExecutor)
     assert sorted(agent.tool_names) == [
+        "comparar_lojas",
         "comprar_cotacao_frete",
         "comprar_cupons_divulgados",
         "comprar_melhor_cupom",
