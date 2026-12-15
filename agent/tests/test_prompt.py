@@ -49,3 +49,10 @@ def test_the_store_coupon_is_bought_only_on_request() -> None:
 
 def test_query_prices_are_in_usdc_not_reais() -> None:
     assert "nunca em R$" in SYSTEM_PROMPT
+
+
+def test_a_failed_settlement_is_not_called_a_ceiling_block() -> None:
+    # A page run reported a not_settled purchase as "bloqueada pelo teto".
+    assert "status not_settled" in SYSTEM_PROMPT
+    assert "sem dizer que foi o teto" in SYSTEM_PROMPT
+    assert "Se decisao.certa for false, nunca diga que a escolha é certa" in SYSTEM_PROMPT

@@ -10,6 +10,11 @@ from dataclasses import dataclass, field
 from typing import Any
 
 STORES = ("A", "B", "C")
+PATHS = {
+    "comprar_cupons_divulgados": "/agregador/cupons",
+    "comprar_melhor_cupom": "/loja/cupons/aplicaveis",
+    "comprar_cotacao_frete": "/entregas/cotacoes",
+}
 PRICES_USDC = {
     "comprar_cupons_divulgados": "0.01",
     "comprar_melhor_cupom": "0.03",
@@ -46,11 +51,17 @@ class Knowledge:
     shipping: dict[tuple, int] = field(default_factory=dict)
     # The backend blocked a purchase (ceiling): only it decides, so suggest nothing more to buy.
     blocked: bool = False
+    # Paths whose payment did not settle (the facilitator's transaction failed, after the
+    # wallet's own retry). Nothing was charged; the query is not suggested again.
+    failed: set[str] = field(default_factory=set)
 
     def learn(self, path: str, request: dict | None, outcome: dict) -> None:
         """Keeps the data of a successful call; a block means the budget is over."""
         if outcome.get("status") == "blocked":
             self.blocked = True
+            return
+        if outcome.get("status") == "not_settled":
+            self.failed.add(path)
             return
         if outcome.get("status") not in ("free", "paid"):
             return
@@ -201,10 +212,22 @@ def compare(
     complete = [s for s in stores if s["totalCentavos"] is not None]
     best_known = min(complete, key=lambda s: (s["totalCentavos"], s["loja"]), default=None)
     next_query = _next_query(stores, best_known, cart, digits)
-    note = None
-    if next_query and knowledge.blocked:
+    notes = []
+    if knowledge.failed:
+        names = ", ".join(sorted(knowledge.failed))
+        notes.append(
+            f"A liquidação de {names} falhou na rede (o facilitador recusou a transação, mesmo "
+            "depois de uma nova tentativa). A reserva foi devolvida e nada foi cobrado. Isso não "
+            "foi o teto."
+        )
+    if knowledge.blocked:
+        notes.append("O backend bloqueou uma compra por causa do teto.")
+    if next_query and (
+        knowledge.blocked or PATHS.get(next_query["ferramenta"]) in knowledge.failed
+    ):
         next_query = None
-        note = "O backend bloqueou uma compra por causa do teto: a decisão usa o que já se sabe."
+        notes.append("A decisão usa o que já se sabe.")
+    note = " ".join(notes) if notes else None
 
     # Without full information, prefer stores whose delivery cost is known, then the lowest known
     # total (an unknown coupon counts as none).
