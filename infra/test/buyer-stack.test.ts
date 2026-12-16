@@ -20,6 +20,24 @@ describe('BuyerStack', () => {
     });
   });
 
+  it('sends an invitation that names the challenge, links the page and carries the temporary password', () => {
+    const pools = template.findResources('AWS::Cognito::UserPool');
+    const pool = Object.values(pools)[0] as {
+      Properties: {
+        AdminCreateUserConfig: {
+          InviteMessageTemplate: { EmailSubject: string; EmailMessage: unknown };
+        };
+      };
+    };
+    const invite = pool.Properties.AdminCreateUserConfig.InviteMessageTemplate;
+    expect(invite.EmailSubject).toContain('Desafio 2');
+    expect(invite.EmailSubject).toContain('Filipe Andrade Martins');
+    const body = JSON.stringify(invite.EmailMessage);
+    expect(body).toContain('{username}');
+    expect(body).toContain('{####}');
+    expect(body).toMatch(/BuyerApi[A-Za-z0-9]*","ApiEndpoint/);
+  });
+
   it('signs in only through Cognito managed login: code + PKCE, no password flow on the client', () => {
     template.hasResourceProperties('AWS::Cognito::UserPoolClient', {
       GenerateSecret: false,
