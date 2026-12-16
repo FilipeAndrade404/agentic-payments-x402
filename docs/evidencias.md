@@ -42,12 +42,20 @@ npm run buyer -- tarefa "$pedido" --teto 0.05
 ```
 
 Capturar o 401 e depois a tarefa criada e em execução. Para confirmar que o 401 **não criou tarefa
-nem iniciou compra**:
+nem iniciou compra**, conte os itens da tabela do teto antes e depois. Toda tarefa grava um item
+`TASK` e toda compra grava um item de pagamento, então o número tem que ficar igual:
 
-- a Lambda da API nem rodou: o autorizador JWT do API Gateway respondeu antes (no log de acesso do
-  stage aparece `status: 401` e nenhuma invocação da Lambda no mesmo horário);
-- a tabela do teto não ganhou item e a carteira não foi chamada (os logs de
-  `PaymentFunction` e de `TaskRunner` não têm entrada nesse horário).
+```powershell
+$tabela = aws dynamodb list-tables --query "TableNames[?contains(@, 'BudgetLedger')] | [0]" --output text
+function Contar { aws dynamodb scan --table-name $tabela --select COUNT --query Count --output text }
+$antes = Contar
+npm run buyer -- sem-token "$pedido"
+$depois = Contar
+"Itens no ledger: antes $antes, depois $depois"
+```
+
+O motivo: o autorizador JWT do API Gateway responde 401 antes da Lambda da API, que é a única que
+cria tarefas.
 
 Garantia no código: rotas com autorizador JWT (`infra/test/buyer-stack.test.ts`) e 401 sem criar
 tarefa nem acionar o agente (`api/test/app.test.ts`).

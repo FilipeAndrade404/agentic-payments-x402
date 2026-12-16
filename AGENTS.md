@@ -18,14 +18,18 @@ Agente de pagamentos com **x402** na AWS. Dois lados da compra:
 ```
 infra/      CDK em TypeScript (+ cdk-nag): seller, carteira (KMS), agente (AgentCore) e buyer (Cognito)
 seller/     API x402 do seller (Hono + @x402/hono) na AWS Lambda; dados fictícios em src/catalog.ts
+            e os 20 carrinhos do KPI em kpi/carrinhos.json
 wallet/     Lambda de pagamento do buyer: valida o 402, reserva no teto (DynamoDB) e assina no KMS
 api/        API do buyer (Hono): cria tarefas com o teto; toda rota exige token de acesso do Cognito
-agent/      agente Strands (Python 3.13, uv) para o AgentCore Runtime: decide o que comprar
+agent/      agente Strands (Python 3.13, uv) para o AgentCore Runtime: decide o que comprar;
+            comparison.py faz as contas de graça com o que já foi comprado
 frontend/   página do buyer (TypeScript + Vite), servida pela HTTP API do buyer; login pelo Cognito managed login
-cli/        CLI do buyer (Node): mesmo login (callback em localhost:8787), teto por --teto
+cli/        CLI do buyer (Node): mesmo login (callback em localhost:8787), teto por --teto, kpi
 .semgrep/   regras Semgrep do projeto, cada uma com fixture de teste
 .github/    workflows, Dependabot, ruleset, CODEOWNERS, template de PR
-docs/       pipeline.md: onde cada boa prática vive
+scripts/    aplicar o ruleset, testar as regras do Semgrep, viabilidade.py (tabelas da viabilidade)
+docs/       deploy.md (deploy manual), evidencias.md + evidencias/ (roteiro e capturas),
+            kpi.md + kpi/ (resultados), viabilidade.md, pipeline.md (onde cada boa prática vive)
 ```
 
 ## Antes de abrir um PR
@@ -74,9 +78,12 @@ PATH="$PATH" sh scripts/test-semgrep-rules.sh   # precisa do semgrep no PATH
   token de acesso. Não habilite fluxos de senha no client (`ExplicitAuthFlows` = só refresh).
 - Teto: só `api/` cria a tarefa, e o teto é gravado nesse momento. Nenhuma role pode alterá-lo
   depois (a da API não tem `UpdateItem`; a da carteira só move valores entre saldo e reservas).
-- Agente: cada ferramenta é uma rota fixa do seller. O `taskId` vem do payload do backend e fica
-  preso no `WalletClient`; nenhuma ferramenta recebe tarefa, caminho, preço, teto ou destinatário do
-  modelo (`agent/tests/test_shopping_tools.py` verifica os schemas).
+- Agente: cada ferramenta que fala com o seller é uma rota fixa dele (as grátis `ver_ofertas` e
+  `ver_vitrine`, e as três pagas). A única outra é `comparar_lojas`, local e grátis
+  (`agent/comparison.py`): só faz as contas com o que já foi comprado e nunca chama a carteira. O
+  `taskId` vem do payload do backend e fica preso no `WalletClient`; nenhuma ferramenta recebe
+  tarefa, caminho, preço, teto ou destinatário do modelo (`agent/tests/test_shopping_tools.py`
+  verifica os schemas). O modelo também não vê o teto nem o saldo: quem bloqueia é a carteira.
 - Pagamento do buyer: só `wallet/` assina. A ordem é fixa: ler o 402, validar contra a config,
   reservar no teto e só então assinar (`wallet/src/pay.ts`). Não crie outro caminho até o KMS.
 - Rotas pagas do seller: preço, descrição, cobertura e atualização vivem só em

@@ -43,6 +43,11 @@ API Gateway responde antes da Lambda.
 
 ![401 sem token](02-acesso-401-sem-token.png)
 
+**A tentativa não criou tarefa nem iniciou compra.** Toda tarefa e toda compra gravam um item na
+tabela do teto. Contando os itens antes e depois da chamada sem token: **339 e 339**.
+
+![401 sem itens novos no ledger](02b-acesso-401-ledger-sem-itens-novos.png)
+
 **Com token** (depois do login pelo Cognito), a mesma API cria a tarefa e mostra a execução
 (`[o agente está trabalhando]`), como na captura 03 acima.
 
