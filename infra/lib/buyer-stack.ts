@@ -69,6 +69,16 @@ export class BuyerStack extends Stack {
   constructor(scope: Construct, id: string, props: BuyerStackProps) {
     super(scope, id, props);
 
+    // The API comes first: it is also the page's origin, which the invitation e-mail links to and
+    // the login client needs as its callback URL. Routes and the authorizer are added further down.
+    this.api = new HttpApi(this, 'BuyerApi', {
+      apiName: `${props.projectName}-buyer`,
+      description:
+        'Buyer app: public page files and /tarefas, which requires a Cognito access token',
+      createDefaultStage: false,
+    });
+    this.appUrl = this.api.apiEndpoint;
+
     this.userPool = new cognito.UserPool(this, 'BuyerUserPool', {
       userPoolName: `${props.projectName}-buyers`,
       selfSignUpEnabled: false,
@@ -87,11 +97,15 @@ export class BuyerStack extends Stack {
       accountRecovery: cognito.AccountRecovery.EMAIL_ONLY,
       featurePlan: cognito.FeaturePlan.ESSENTIALS,
       userInvitation: {
-        emailSubject: 'Convite: agente de pagamentos x402 (projeto de teste)',
+        emailSubject: 'Desafio 2 · Filipe Andrade Martins: seu acesso ao agente de compras x402',
         emailBody:
-          'Você foi convidado para o agente de pagamentos x402, um projeto de teste com USDC de ' +
-          'teste na Base Sepolia.<br><br>Usuário: <b>{username}</b><br>Senha temporária: ' +
-          '<b>{####}</b><br><br>Defina uma nova senha no primeiro acesso.',
+          'Olá,<br><br>Este é o seu login para o <b>Desafio 2 (Agentic Payments com x402) de ' +
+          'Filipe Andrade Martins</b>: um agente de compras que paga por informação com x402, ' +
+          'com dados fictícios e USDC de teste na Base Sepolia.<br><br>' +
+          `Acesse: <a href="${this.appUrl}/">${this.appUrl}/</a><br>` +
+          'Usuário: <b>{username}</b><br>Senha temporária: <b>{####}</b><br><br>' +
+          'No primeiro acesso, defina uma nova senha (mínimo de 12 caracteres, com maiúscula, ' +
+          'minúscula, número e símbolo). A senha temporária vale por 7 dias.',
       },
       removalPolicy: RemovalPolicy.DESTROY,
     });
@@ -110,16 +124,6 @@ export class BuyerStack extends Stack {
           'does not justify; self sign-up is disabled and the password policy is strict instead.',
       },
     );
-
-    // The API comes first: it is also the page's origin, which the login client needs as its
-    // callback URL. Routes and the authorizer are added further down.
-    this.api = new HttpApi(this, 'BuyerApi', {
-      apiName: `${props.projectName}-buyer`,
-      description:
-        'Buyer app: public page files and /tarefas, which requires a Cognito access token',
-      createDefaultStage: false,
-    });
-    this.appUrl = this.api.apiEndpoint;
 
     // Cognito managed login: the app redirects there and never handles the password. Invited users
     // set their own password on first sign-in.
