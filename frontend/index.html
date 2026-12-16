@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#050505" />
-    <title>AI/R · Agente de compras x402</title>
+    <title>AI/R · Assistente de compras</title>
     <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
@@ -22,31 +22,39 @@
             <span aria-hidden="true">R</span>
           </span>
           <div class="identity-text">
-            <h1>Agente de compras x402</h1>
-            <p class="sub">Qual loja oferece o menor preço final?</p>
+            <h1>Assistente de compras</h1>
+            <p class="sub">O menor preço final, com cupom e frete.</p>
           </div>
         </div>
         <div class="topbar-actions">
-          <span class="chip chip-network" title="Pagamentos só na rede de teste">
-            <span class="pulse" aria-hidden="true"></span>Base Sepolia
+          <span class="chip chip-network" title="Dados fictícios e USDC de teste na Base Sepolia">
+            <span class="pulse" aria-hidden="true"></span>Ambiente de teste
           </span>
-          <span class="chip">USDC · testnet</span>
           <button id="logout" class="ghost" type="button" hidden>Sair</button>
         </div>
       </header>
 
       <section class="hero" aria-label="Como funciona">
-        <p class="eyebrow">Agentic payments · HTTP 402</p>
-        <p class="hero-title">
-          O agente compara grátis primeiro e só paga quando a informação muda a decisão.
+        <p class="hero-title">Descubra onde sai mais barato antes de comprar.</p>
+        <p class="hero-lead">
+          Diga o que quer e para onde vai a entrega. O assistente compara as lojas com o produto, o
+          cupom e o frete já somados, e só paga por uma consulta extra quando ela pode mudar a
+          resposta.
         </p>
-        <ol class="chain" aria-label="Etapas de uma compra">
-          <li><span class="block-index">#1</span>vitrine grátis</li>
-          <li><span class="block-index">#2</span>402 + validação</li>
-          <li><span class="block-index">#3</span>reserva no teto</li>
-          <li><span class="block-index">#4</span>assinatura KMS</li>
-          <li><span class="block-index">#5</span>liquidação on-chain</li>
-        </ol>
+        <ul class="features">
+          <li>
+            <strong>Preço final</strong>
+            <span>Produto, desconto e frete somados, loja por loja.</span>
+          </li>
+          <li>
+            <strong>Você define o limite</strong>
+            <span>Ele nunca gasta em consultas mais do que o teto que você escolher.</span>
+          </li>
+          <li>
+            <strong>Tudo com comprovante</strong>
+            <span>Cada consulta paga aparece com o valor e o registro do pagamento.</span>
+          </li>
+        </ul>
       </section>
 
       <main>
@@ -54,44 +62,44 @@
 
         <section id="login" class="card login-card" hidden>
           <p class="eyebrow">Acesso por convite</p>
-          <h2>Conecte-se para criar uma tarefa</h2>
+          <h2>Entre para começar</h2>
           <p class="muted">
-            Entre com o e-mail e a senha do convite. O login acontece na página do Cognito: o app
-            nunca vê a sua senha.
+            Use o e-mail e a senha do seu convite. O login acontece em uma página segura da AWS:
+            este site nunca vê a sua senha.
           </p>
           <button id="login-button" class="primary" type="button">Entrar</button>
         </section>
 
         <form id="task-form" class="card" hidden>
           <div class="card-head">
-            <p class="eyebrow">Nova tarefa</p>
-            <span class="tag">assinatura no AWS KMS</span>
+            <p class="eyebrow">Novo pedido</p>
           </div>
-          <label for="pergunta">Pedido</label>
+          <label for="pergunta">O que você quer comprar?</label>
           <textarea id="pergunta" name="pergunta" rows="3" maxlength="500" required>
 Onde este fone sai mais barato com entrega? É minha primeira compra na loja B. CEP 01001-000.</textarea>
+          <p class="hint">Inclua o CEP de entrega e se é a sua primeira compra em alguma loja.</p>
 
           <details id="advanced">
             <summary>Opções avançadas</summary>
-            <label for="teto">Teto de gasto desta tarefa (USDC)</label>
+            <label for="teto">Teto de gasto com consultas (USDC de teste)</label>
             <div class="amount">
               <input id="teto" name="teto" inputmode="decimal" value="0.05" />
               <span class="amount-unit" aria-hidden="true">USDC</span>
             </div>
             <p class="hint">
-              Padrão 0,05. Use 0 para desativar compras. Só este campo define o teto: pedir no texto
-              para gastar mais não muda nada.
+              Padrão 0,05. Use 0 para o assistente responder só com dados gratuitos. Só este campo
+              define o teto: pedir no texto para gastar mais não muda nada.
             </p>
           </details>
 
           <div class="form-actions">
-            <button class="primary" type="submit">Enviar ao agente</button>
+            <button class="primary" type="submit">Comparar lojas</button>
           </div>
         </form>
 
         <section id="task" class="card receipt" hidden>
           <div class="card-head">
-            <p class="eyebrow">Recibo da tarefa</p>
+            <p class="eyebrow">Resultado</p>
             <span id="task-status" class="status"></span>
           </div>
           <dl class="ledger">
@@ -112,16 +120,16 @@ Onde este fone sai mais barato com entrega? É minha primeira compra na loja B. 
               <dd id="task-disponivel"></dd>
             </div>
           </dl>
-          <h3>Resposta do agente</h3>
+          <h3>Recomendação</h3>
           <div id="task-resposta" class="answer"></div>
           <h3>Consultas pagas</h3>
           <div class="table-wrap">
             <table class="txlog">
               <thead>
                 <tr>
-                  <th>Rota</th>
+                  <th>Consulta</th>
                   <th>Resultado</th>
-                  <th>Transação</th>
+                  <th>Comprovante</th>
                   <th>USDC</th>
                 </tr>
               </thead>
@@ -129,14 +137,14 @@ Onde este fone sai mais barato com entrega? É minha primeira compra na loja B. 
             </table>
           </div>
           <div class="form-actions">
-            <button id="new-task" class="ghost" type="button">Nova tarefa</button>
+            <button id="new-task" class="ghost" type="button">Novo pedido</button>
           </div>
         </section>
       </main>
 
       <footer class="footer">
         <span>AI/R · Agentic AI Engineering</span>
-        <span>x402 v2 · eip155:84532 · dados fictícios</span>
+        <span>Ambiente de teste · dados fictícios · USDC de teste na Base Sepolia</span>
       </footer>
     </div>
 

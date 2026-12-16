@@ -1,6 +1,6 @@
 /*
  * Tema AI/R (o mesmo do Desafio 1): preto, monocromático, tipografia monoespaçada e faixas
- * verticais. O toque on-chain vem dos "blocos" encadeados, do selo da rede e do recibo.
+ * verticais. A página fala com quem compra: os detalhes técnicos ficam no recibo, em segundo plano.
  * Só fontes do sistema: a Content-Security-Policy não permite fontes externas.
  */
 
@@ -193,7 +193,7 @@ h1 {
   }
 }
 
-/* Abertura: a compra como uma cadeia de blocos */
+/* Abertura: o que o assistente faz, em linguagem de produto */
 .hero {
   margin: 1.75rem 0 1.25rem;
 }
@@ -214,47 +214,48 @@ h1 {
 
 .hero-title {
   max-width: 42rem;
-  margin: 0.5rem 0 1.1rem;
-  font-size: clamp(1.15rem, 3vw, 1.5rem);
-  line-height: 1.35;
+  margin: 0;
+  font-size: clamp(1.4rem, 3.6vw, 1.9rem);
+  font-weight: 600;
+  line-height: 1.25;
 }
 
-.chain {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
+.hero-lead {
+  max-width: 44rem;
+  margin: 0.6rem 0 1.25rem;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--air-muted);
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.chain li {
-  position: relative;
+.features li {
   display: flex;
   flex-direction: column;
-  min-width: 8.5rem;
-  padding: 0.55rem 0.7rem;
+  gap: 0.3rem;
+  padding: 0.85rem 1rem;
   border: 1px solid var(--air-line);
+  border-top: 2px solid var(--air-accent);
   border-radius: 3px;
   background: rgba(14, 14, 14, 0.88);
-  font-family: var(--air-mono);
-  font-size: 0.74rem;
-  color: var(--air-text);
 }
 
-/* Elo entre os blocos */
-.chain li + li::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: -0.62rem;
-  width: 0.6rem;
-  border-top: 1px dashed var(--air-line-strong);
+.features strong {
+  font-size: 0.95rem;
+  font-weight: 600;
 }
 
-.block-index {
-  font-size: 0.65rem;
-  letter-spacing: 0.12em;
+.features span {
+  font-size: 0.88rem;
+  line-height: 1.45;
   color: var(--air-muted);
 }
 
@@ -295,18 +296,6 @@ h1 {
 
 .muted {
   color: var(--air-muted);
-}
-
-.tag {
-  font-family: var(--air-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
-  color: var(--air-muted);
-}
-
-.tag::before {
-  content: '◆ ';
-  color: var(--air-accent);
 }
 
 .login-card {
@@ -541,7 +530,6 @@ button.primary:hover {
 }
 
 .txlog td:first-child {
-  font-family: var(--air-mono);
   color: var(--air-accent);
 }
 
@@ -594,12 +582,8 @@ button.primary:hover {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .chain li {
-    min-width: calc(50% - 0.3rem);
-  }
-
-  .chain li + li::before {
-    display: none;
+  .features {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -718,4 +702,17 @@ button.primary:hover {
 .answer .answer-choice strong {
   font-size: 1rem;
   letter-spacing: 0;
+}
+
+/* Paid queries: the name a shopper reads, with the seller route in small type for auditors. */
+.route-name {
+  display: block;
+}
+
+.route-code {
+  display: block;
+  margin-top: 0.15rem;
+  font-family: var(--air-mono);
+  font-size: 0.7rem;
+  color: var(--air-muted);
 }

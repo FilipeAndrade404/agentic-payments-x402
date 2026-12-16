@@ -4,6 +4,7 @@ import {
   checkCeiling,
   explorerUrl,
   purchaseLabel,
+  routeLabel,
   shortHash,
   statusLabel,
 } from '../src/ceiling.js';
@@ -30,10 +31,18 @@ describe('checkCeiling', () => {
 
 describe('labels', () => {
   it('names statuses and purchase results in Portuguese, keeping unknown ones', () => {
-    expect(statusLabel('EM_ANDAMENTO')).toBe('O agente está trabalhando');
+    expect(statusLabel('EM_ANDAMENTO')).toBe('Comparando as lojas');
     expect(statusLabel('OUTRO')).toBe('OUTRO');
     expect(purchaseLabel('blocked')).toBe('bloqueada antes de assinar');
+    expect(purchaseLabel('not_settled')).toBe('não concluída, nada foi cobrado');
     expect(purchaseLabel('x')).toBe('x');
+  });
+
+  it('names each paid route as a shopper would, keeping unknown routes', () => {
+    expect(routeLabel('/agregador/cupons')).toBe('Cupons divulgados');
+    expect(routeLabel('/loja/cupons/aplicaveis')).toBe('Cupons válidos para você');
+    expect(routeLabel('/entregas/cotacoes')).toBe('Cotação de frete');
+    expect(routeLabel('/outra')).toBe('/outra');
   });
 });
 

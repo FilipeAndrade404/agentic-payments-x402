@@ -17,7 +17,7 @@ export function checkCeiling(
 
 const STATUS: Record<string, string> = {
   CRIADA: 'Na fila',
-  EM_ANDAMENTO: 'O agente está trabalhando',
+  EM_ANDAMENTO: 'Comparando as lojas',
   CONCLUIDA: 'Concluída',
   FALHOU: 'Falhou',
 };
@@ -29,13 +29,24 @@ export function statusLabel(status: string): string {
 const PURCHASE: Record<string, string> = {
   paid: 'paga',
   blocked: 'bloqueada antes de assinar',
-  not_settled: 'não liquidada (reserva devolvida)',
+  not_settled: 'não concluída, nada foi cobrado',
   pending: 'pendente de confirmação',
-  erro: 'erro na carteira',
+  erro: 'erro no pagamento',
 };
 
 export function purchaseLabel(status: string): string {
   return PURCHASE[status] ?? status;
+}
+
+const ROUTES: Record<string, string> = {
+  '/agregador/cupons': 'Cupons divulgados',
+  '/loja/cupons/aplicaveis': 'Cupons válidos para você',
+  '/entregas/cotacoes': 'Cotação de frete',
+};
+
+/** What a paid query was, in words a shopper understands; unknown routes stay as they are. */
+export function routeLabel(route: string): string {
+  return ROUTES[route] ?? route;
 }
 
 const TX_HASH = /^0x[0-9a-fA-F]{64}$/;
