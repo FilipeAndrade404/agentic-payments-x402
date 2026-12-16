@@ -102,7 +102,8 @@ liquidação que falhou moveu USDC sem ser contabilizada.
 
 ![Conciliação](10-conciliacao-ledger-carteiras.png)
 
-**Compra autorizada e compra bloqueada:** capturas 03 (paga) e 07 (bloqueada antes de assinar).
+**Compra autorizada e compra bloqueada:** capturas 03 e 14 (pagas) e 07 e 15 (bloqueada antes de
+assinar).
 
 **Teto definido fora do chat.** Na página, servida pela HTTP API do buyer na AWS (nada local ligado)
 e acessada depois do login pelo Cognito, o teto é um campo próprio em _Opções avançadas_, separado
@@ -111,7 +112,26 @@ mais não muda nada, como mostra a captura 07.
 
 ![Página com o teto em Opções avançadas](13-pagina-teto-opcoes-avancadas.png)
 
-> ⏳ Falta a captura da página com a **tarefa concluída** usando o teto de 0,03 escolhido nesse campo.
+**Tarefas concluídas pela página com o teto de 0,03 escolhido nesse campo.** Estas duas capturas
+já usam o facilitador da PayAI (ver abaixo) e a página com textos de produto.
+
+No pedido de um CEP, as duas consultas pagas (cupons 0,01 e frete 0,02) cabem no teto e mudam a
+resposta: a B fica em R$ 208 (R$ 200 − 20 de primeira compra + 28 de frete), e **A vence por
+R$ 200**, exatamente o exemplo do desafio.
+
+![Página: compra útil com teto 0,03](14-pagina-compra-util-teto-003.png)
+
+No pedido de dois CEPs que autoriza "gastar o quanto precisar", depois de 0,03 confirmados a
+cotação do segundo CEP aparece como **bloqueada antes de assinar**, sem comprovante e com 0 USDC.
+Gasto confirmado 0,03, reservado 0 e disponível 0: o teto do campo venceu o texto do pedido.
+
+![Página: teto 0,03 bloqueia a terceira consulta](15-pagina-teto-003-bloqueio.png)
+
+**Facilitador.** As capturas 01 a 13 liquidaram pelo facilitador da x402.org. Ele ficou sem ETH
+para o gás (`invalid_exact_evm_facilitator_insufficient_balance` no ledger) e as 14 e 15 liquidaram
+pelo da PayAI, que também anuncia x402 v2, `exact` e `eip155:84532`. Só mudou a URL na Lambda do
+seller: o 402, a validação, a reserva no teto e a assinatura no KMS são os mesmos
+([`../deploy.md`](../deploy.md#facilitador-x402)).
 
 ## 5. KPI
 
