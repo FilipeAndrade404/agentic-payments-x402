@@ -1,7 +1,14 @@
 import { type TaskView, SessionExpired, createTask, getTask, isFinished } from './api.js';
 import { beginLogin, completeLogin, currentSession, logoutUrl } from './auth.js';
 import { renderAnswer } from './answer-dom.js';
-import { checkCeiling, explorerUrl, purchaseLabel, shortHash, statusLabel } from './ceiling.js';
+import {
+  checkCeiling,
+  explorerUrl,
+  purchaseLabel,
+  routeLabel,
+  shortHash,
+  statusLabel,
+} from './ceiling.js';
 import { type AppConfig, loadConfig } from './config.js';
 
 const POLL_MS = 3000;
@@ -32,6 +39,22 @@ function say(text: string | undefined): void {
   message.hidden = !text;
 }
 
+/** The query in plain words, with the seller route underneath for whoever checks the receipt. */
+function routeCell(route: string): HTMLTableCellElement {
+  const cell = document.createElement('td');
+  const name = document.createElement('span');
+  name.className = 'route-name';
+  name.textContent = routeLabel(route);
+  cell.append(name);
+  if (name.textContent !== route) {
+    const code = document.createElement('code');
+    code.className = 'route-code';
+    code.textContent = route;
+    cell.append(code);
+  }
+  return cell;
+}
+
 /** A link to the settlement on BaseScan, so anyone can check the payment happened. */
 function transactionCell(hash: string | undefined): HTMLTableCellElement {
   const cell = document.createElement('td');
@@ -57,14 +80,12 @@ function renderTask(task: TaskView): void {
   element('task-gasto').textContent = `${task.gastoUsdc} USDC`;
   element('task-reservado').textContent = `${task.reservadoUsdc} USDC`;
   element('task-disponivel').textContent = `${task.disponivelUsdc} USDC`;
-  renderAnswer(element('task-resposta'), task.resposta ?? task.erro ?? 'Aguardando o agente…');
+  renderAnswer(element('task-resposta'), task.resposta ?? task.erro ?? 'Comparando as lojas…');
   const rows = (task.compras ?? []).map((purchase) => {
     const row = document.createElement('tr');
-    for (const text of [purchase.rota, purchaseLabel(purchase.status)]) {
-      const cell = document.createElement('td');
-      cell.textContent = text;
-      row.append(cell);
-    }
+    const result = document.createElement('td');
+    result.textContent = purchaseLabel(purchase.status);
+    row.append(routeCell(purchase.rota), result);
     row.append(transactionCell(purchase.transacao));
     const spent = document.createElement('td');
     spent.textContent = purchase.gastoUsdc;
@@ -75,7 +96,7 @@ function renderTask(task: TaskView): void {
     const row = document.createElement('tr');
     const cell = document.createElement('td');
     cell.colSpan = 4;
-    cell.textContent = isFinished(task) ? 'Nenhuma: o agente não precisou comprar.' : '—';
+    cell.textContent = isFinished(task) ? 'Nenhuma: a resposta veio só de dados gratuitos.' : '—';
     row.append(cell);
     rows.push(row);
   }
