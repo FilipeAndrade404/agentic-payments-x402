@@ -14,7 +14,7 @@ import {
 } from './shopping.js';
 
 export interface SellerDeps {
-  /** Verifies and settles payments (x402.org on Base Sepolia in production). */
+  /** Verifies and settles payments (the public PayAI facilitator on Base Sepolia in production; see infra/cdk.json). */
   readonly facilitator: FacilitatorClient;
   /** Address that receives the USDC, or a function that resolves it (from KMS). */
   readonly payTo: string | (() => Promise<string>);

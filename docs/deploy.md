@@ -44,6 +44,25 @@ Push-Location infra; npm ci; npm run synth; Pop-Location              # synth + 
 
 O `synth` falha se o cdk-nag encontrar algo sem justificativa: é o mesmo portão da CI.
 
+### Facilitador x402
+
+O seller usa um facilitador externo (o PDF permite) para verificar e liquidar os pagamentos na Base
+Sepolia. O padrão em `infra/cdk.json` (`x402FacilitatorUrl`) é o público e gratuito da **PayAI**
+(`https://facilitator.payai.network`), que anuncia `x402Version 2`, esquema `exact` e rede
+`eip155:84532` em `GET /supported`. O da x402.org (`https://x402.org/facilitator`) também serve,
+mas ficou sem ETH para o gás durante a demo e as liquidações falharam
+(`invalid_exact_evm_facilitator_insufficient_balance`).
+
+Trocar o facilitador não muda código nem a carteira: é só a variável `X402_FACILITATOR_URL` da
+Lambda do seller. Antes, confira se o novo anuncia a nossa rede e versão:
+
+```powershell
+Invoke-RestMethod https://facilitator.payai.network/supported | ConvertTo-Json -Depth 6
+
+# exemplo: voltar para o da x402.org só no seller, sem mudar o cdk.json
+npx cdk deploy agentic-payments-x402-seller --exclusively -c x402FacilitatorUrl=https://x402.org/facilitator
+```
+
 ## 3. Deploy
 
 O CDK precisa de bootstrap uma vez por conta e região (o do Desafio 1 foi removido):
