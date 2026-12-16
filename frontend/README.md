@@ -1,7 +1,20 @@
 # frontend
 
-A página do buyer: login, pedido, **Opções avançadas** com o teto da tarefa e o resultado (status,
-resposta, consultas pagas e total gasto). TypeScript sem framework, buildado com Vite.
+A página do buyer, apresentada como o produto **Kit Remoto**: equipar colaboradores remotos com
+fone, mouse e teclado pelo menor preço final. TypeScript sem framework, buildado com Vite.
+
+## O que a página mostra
+
+- **Vitrine**, aberta a qualquer pessoa, sem login: as três lojas e o preço de etiqueta de cada
+  produto. São os mesmos dados grátis de `GET /produtos` do seller, copiados em
+  [`src/shelf.ts`](src/shelf.ts) porque a página só fala com a própria origem (CSP) e o seller não
+  tem CORS. [`test/shelf.test.ts`](test/shelf.test.ts) falha se a cópia divergir de
+  `seller/src/catalog.ts` ou se algum cupom (informação paga) aparecer na página.
+- **Montar kit**: itens, quantidade, CEP do colaborador, entrega ou retirada e primeira compra.
+  [`src/kit.ts`](src/kit.ts) só escreve o pedido em texto, com as mesmas frases dos 20 carrinhos do
+  KPI ([`test/kit.test.ts`](test/kit.test.ts) confere os 20). Quem decide continua sendo a API, o
+  agente e a carteira. Também dá para escrever o pedido à mão.
+- **Resultado**: a recomendação do agente, o teto, o gasto e o comprovante de cada consulta paga.
 
 ## Login
 

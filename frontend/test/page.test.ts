@@ -14,7 +14,7 @@ describe('index.html', () => {
   });
 
   it('keeps the sections the script toggles hidden until it decides what to show', () => {
-    for (const id of ['message', 'login', 'task-form', 'task', 'logout']) {
+    for (const id of ['message', 'task', 'signin', 'logout', 'signed-out-hint']) {
       expect(page).toMatch(new RegExp(`id="${id}"[^>]*\\bhidden\\b`));
     }
   });

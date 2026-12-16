@@ -10,6 +10,17 @@ import {
   statusLabel,
 } from './ceiling.js';
 import { type AppConfig, loadConfig } from './config.js';
+import {
+  type Kit,
+  clampUnits,
+  composeRequest,
+  emptyKit,
+  kitSize,
+  saveDraft,
+  takeDraft,
+} from './kit.js';
+import { renderKitItems, renderShelf } from './shelf-dom.js';
+import type { ProductId } from './shelf.js';
 
 const POLL_MS = 3000;
 const redirectUri = `${window.location.origin}/`;
@@ -21,9 +32,13 @@ function element(id: string): HTMLElement {
   return found;
 }
 
-function input(id: string): HTMLInputElement | HTMLTextAreaElement {
+function input(id: string): HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement {
   const found = element(id);
-  if (!(found instanceof HTMLInputElement || found instanceof HTMLTextAreaElement)) {
+  if (!(
+    found instanceof HTMLInputElement ||
+    found instanceof HTMLTextAreaElement ||
+    found instanceof HTMLSelectElement
+  )) {
     throw new Error(`#${id} is not a field`);
   }
   return found;
@@ -37,6 +52,7 @@ function say(text: string | undefined): void {
   const message = element('message');
   message.textContent = text ?? '';
   message.hidden = !text;
+  if (text) message.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 /** The query in plain words, with the seller route underneath for whoever checks the receipt. */
@@ -76,6 +92,8 @@ function transactionCell(hash: string | undefined): HTMLTableCellElement {
 
 function renderTask(task: TaskView): void {
   element('task-status').textContent = statusLabel(task.status);
+  element('task-status').dataset.state = task.status;
+  element('task-pedido').textContent = task.pergunta;
   element('task-teto').textContent = `${task.tetoUsdc} USDC`;
   element('task-gasto').textContent = `${task.gastoUsdc} USDC`;
   element('task-reservado').textContent = `${task.reservadoUsdc} USDC`;
@@ -103,74 +121,169 @@ function renderTask(task: TaskView): void {
   element('task-compras').replaceChildren(...rows);
 }
 
-async function follow(config: AppConfig, id: string): Promise<void> {
-  for (;;) {
-    const session = currentSession(storage);
-    if (!session) return signIn(config);
-    const task = await getTask(fetch, session.accessToken, id);
-    renderTask(task);
-    if (isFinished(task)) return;
-    await new Promise((resolve) => setTimeout(resolve, POLL_MS));
-  }
-}
-
-async function signIn(config: AppConfig): Promise<void> {
-  window.location.assign(await beginLogin(config, storage, redirectUri));
-}
-
-function showForm(): void {
-  show('task', false);
-  show('task-form', true);
-  show('logout', true);
-}
-
-async function start(): Promise<void> {
-  const config = await loadConfig();
-  const url = new URL(window.location.href);
-  if (url.searchParams.has('code') || url.searchParams.has('error')) {
-    await completeLogin(config, storage, url, redirectUri);
-    window.history.replaceState(null, '', '/');
-  }
-
-  element('login-button').addEventListener('click', () => void signIn(config));
-  element('logout').addEventListener('click', () => {
-    window.location.assign(logoutUrl(config, storage, redirectUri));
+function start(): void {
+  // The shelf and the kit come first and need nothing from the network: a visitor sees the
+  // stores and products right away, signed in or not.
+  let kit: Kit = emptyKit();
+  const refreshCounts = renderKitItems(element('kit-items'), (id, delta) => {
+    setUnits(id, kit.quantidades[id] + delta);
   });
-  element('new-task').addEventListener('click', showForm);
-  element('task-form').addEventListener('submit', (event) => {
-    event.preventDefault();
-    say(undefined);
-    const session = currentSession(storage);
-    if (!session) return void signIn(config);
-    const ceiling = checkCeiling(input('teto').value);
-    if (!ceiling.ok) {
-      element('advanced').setAttribute('open', '');
-      say(ceiling.message);
+  renderShelf(element('shelf-products'), element('shelf-stores'), (id) => {
+    setUnits(id, kit.quantidades[id] + 1);
+    element('kit').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  function setUnits(id: ProductId, units: number): void {
+    kit = { ...kit, quantidades: { ...kit.quantidades, [id]: clampUnits(units) } };
+    refresh();
+  }
+
+  function readFields(): void {
+    const primeira = input('primeira').value;
+    kit = {
+      ...kit,
+      cep: input('cep').value,
+      retirada: (input('retirada') as HTMLInputElement).checked,
+      primeiraCompra:
+        primeira === 'A' || primeira === 'B' || primeira === 'C' ? primeira : undefined,
+    };
+  }
+
+  function writeFields(): void {
+    input('cep').value = kit.cep;
+    (input('retirada') as HTMLInputElement).checked = kit.retirada;
+    const delivery = document.querySelector<HTMLInputElement>(
+      'input[name="entrega"][value="entrega"]',
+    );
+    if (delivery) delivery.checked = !kit.retirada;
+    input('primeira').value = kit.primeiraCompra ?? '';
+  }
+
+  function ownText(): string {
+    return input('pergunta').value.trim();
+  }
+
+  function refresh(): void {
+    refreshCounts(kit.quantidades);
+    const size = kitSize(kit);
+    const button = element('submit-kit');
+    button.textContent =
+      size > 0
+        ? `Comparar lojas · ${String(size)} ${size === 1 ? 'item' : 'itens'}`
+        : 'Comparar lojas';
+    const preview = element('kit-preview');
+    if (ownText()) {
+      preview.textContent = 'Vale o pedido escrito por você.';
       return;
     }
-    const pergunta = input('pergunta').value;
-    void createTask(fetch, session.accessToken, { pergunta, tetoUsdc: ceiling.value })
-      .then((task) => {
-        show('task-form', false);
-        show('task', true);
-        renderTask(task);
-        return follow(config, task.id);
-      })
-      .catch(handleError);
+    const check = composeRequest(kit);
+    preview.textContent = check.ok ? check.pergunta : check.message;
+    preview.classList.toggle('ready', check.ok);
+  }
+
+  element('task-form').addEventListener('input', () => {
+    readFields();
+    refresh();
   });
 
-  if (currentSession(storage)) showForm();
-  else show('login', true);
+  function showForm(): void {
+    show('task', false);
+    show('task-form', true);
+  }
+
+  function showSignedIn(signedIn: boolean): void {
+    show('logout', signedIn);
+    show('signin', !signedIn);
+    show('signed-out-hint', !signedIn);
+  }
+
+  const draft = takeDraft(storage);
+  if (draft) {
+    kit = draft;
+    writeFields();
+  }
+  refresh();
+  element('new-task').addEventListener('click', () => {
+    showForm();
+    element('kit').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  void (async () => {
+    const config: AppConfig = await loadConfig();
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('code') || url.searchParams.has('error')) {
+      await completeLogin(config, storage, url, redirectUri);
+      window.history.replaceState(null, '', '/');
+      if (draft) {
+        say('Pronto, você entrou. Confira o kit e clique em Comparar lojas.');
+        element('kit').scrollIntoView({ block: 'start' });
+      }
+    }
+    showSignedIn(Boolean(currentSession(storage)));
+
+    element('signin').addEventListener('click', () => void signIn(config));
+    element('logout').addEventListener('click', () => {
+      window.location.assign(logoutUrl(config, storage, redirectUri));
+    });
+
+    element('task-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      say(undefined);
+      readFields();
+      const pergunta = ownText() || undefined;
+      const request = pergunta ? { ok: true as const, pergunta } : composeRequest(kit);
+      if (!request.ok) {
+        say(request.message);
+        return;
+      }
+      const ceiling = checkCeiling(input('teto').value);
+      if (!ceiling.ok) {
+        element('advanced').setAttribute('open', '');
+        say(ceiling.message);
+        return;
+      }
+      const session = currentSession(storage);
+      if (!session) {
+        saveDraft(storage, kit);
+        return void signIn(config);
+      }
+      void createTask(fetch, session.accessToken, {
+        pergunta: request.pergunta,
+        tetoUsdc: ceiling.value,
+      })
+        .then((task) => {
+          show('task-form', false);
+          show('task', true);
+          renderTask(task);
+          element('task').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return follow(config, task.id);
+        })
+        .catch(handleError);
+    });
+  })().catch(handleError);
+
+  async function follow(config: AppConfig, id: string): Promise<void> {
+    for (;;) {
+      const session = currentSession(storage);
+      if (!session) return signIn(config);
+      const task = await getTask(fetch, session.accessToken, id);
+      renderTask(task);
+      if (isFinished(task)) return;
+      await new Promise((resolve) => setTimeout(resolve, POLL_MS));
+    }
+  }
+
+  async function signIn(config: AppConfig): Promise<void> {
+    window.location.assign(await beginLogin(config, storage, redirectUri));
+  }
 
   function handleError(error: unknown): void {
     if (error instanceof SessionExpired) {
-      show('task-form', false);
-      show('login', true);
+      showSignedIn(false);
+      showForm();
     }
     say(error instanceof Error ? error.message : 'Algo deu errado.');
   }
 }
 
-start().catch((error: unknown) => {
-  say(error instanceof Error ? error.message : 'Não foi possível abrir o app.');
-});
+start();
