@@ -5,7 +5,7 @@ description = "Buyer agent (Strands on Bedrock AgentCore) that decides when to b
 requires-python = ">=3.13,<3.14"
 dependencies = [
     "bedrock-agentcore==1.30.0",
-    "boto3==1.44.19",
+    "boto3==1.44.23",
     "strands-agents==1.69.0",
 ]
 
