@@ -20,7 +20,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-kms": "3.1185.0",
-    "@hono/aws-lambda": "1.0.2",
+    "@hono/aws-lambda": "1.0.3",
     "@x402/core": "2.33.0",
     "@x402/evm": "2.33.0",
     "@x402/hono": "2.33.0",
